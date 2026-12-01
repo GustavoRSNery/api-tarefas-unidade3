@@ -6,7 +6,7 @@ import org.springframework.data.domain.Page;
 import java.util.List;
 import java.util.function.Function;
 
-/** Envelope de paginação da v2 — estável, não expõe a classe Page do Spring. */
+/** Envelope de paginacao da v2 — estavel, nao expoe a classe Page do Spring. */
 @Schema(name = "PaginaResposta")
 public record PaginaResposta<T>(
         List<T> conteudo,

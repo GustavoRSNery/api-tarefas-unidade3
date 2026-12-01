@@ -2,7 +2,7 @@ package br.edu.ipog.tarefas.exception;
 
 import org.springframework.http.HttpStatus;
 
-/** 400 — validação feita no código (quando não dá para expressar com anotação). */
+/** 400 — validacao feita no codigo (quando nao da para expressar com anotacao). */
 public class ValidacaoException extends ApiException {
 
     private final String campo;

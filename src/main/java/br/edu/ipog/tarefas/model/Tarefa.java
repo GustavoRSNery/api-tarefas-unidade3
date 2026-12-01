@@ -15,8 +15,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Entidade persistida. Nunca é exposta diretamente pela API:
- * os controladores trabalham só com DTOs (pacote {@code dto}).
+ * Entidade persistida. Nunca e exposta diretamente pela API:
+ * os controladores trabalham so com DTOs (pacote {@code dto}).
  */
 @Entity
 @Table(name = "tarefas")
@@ -59,7 +59,7 @@ public class Tarefa {
         atualizadaEm = LocalDateTime.now();
     }
 
-    /** Atrasada = tem prazo vencido e ainda não foi concluída. */
+    /** Atrasada = tem prazo vencido e ainda nao foi concluida. */
     public boolean isAtrasada() {
         return dataLimite != null
                 && status != StatusTarefa.CONCLUIDA

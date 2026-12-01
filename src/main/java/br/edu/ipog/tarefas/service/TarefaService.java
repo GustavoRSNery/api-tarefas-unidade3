@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Regras de negócio das tarefas. Uma única implementação atende todas as versões da API. */
+/** Regras de negocio das tarefas. Uma unica implementacao atende todas as versoes da API. */
 @Service
 @Transactional(readOnly = true)
 public class TarefaService {
@@ -45,7 +45,7 @@ public class TarefaService {
         String titulo = dados.titulo().strip();
         if (dados.dataLimite() != null && dados.dataLimite().isBefore(LocalDate.now())) {
             throw new ValidacaoException("dataLimite",
-                    "a data limite não pode estar no passado",
+                    "a data limite nao pode estar no passado",
                     "Informe uma data de hoje em diante, no formato yyyy-MM-dd.");
         }
         validarTituloUnico(titulo, null);
@@ -68,11 +68,11 @@ public class TarefaService {
         Tarefa tarefa = buscarPorId(id);
         if (tarefa.getStatus() == novoStatus) {
             throw new RegraDeNegocioException(
-                    "A tarefa " + id + " já está com o status " + novoStatus + ".",
+                    "A tarefa " + id + " ja esta com o status " + novoStatus + ".",
                     "Envie um status diferente do atual.");
         }
         if (tarefa.getStatus() == StatusTarefa.CONCLUIDA) {
-            // reabrir: o título não pode colidir com outra tarefa em aberto
+            // reabrir: o titulo nao pode colidir com outra tarefa em aberto
             validarTituloUnico(tarefa.getTitulo(), id);
         }
         tarefa.setStatus(novoStatus);
@@ -98,8 +98,8 @@ public class TarefaService {
     private void validarTituloUnico(String titulo, Long ignorarId) {
         if (repositorio.existeTituloEmAberto(titulo, ignorarId)) {
             throw new RegraDeNegocioException(
-                    "Já existe uma tarefa em aberto com o título '" + titulo + "'.",
-                    "Use outro título, ou conclua/exclua a tarefa existente antes.");
+                    "Ja existe uma tarefa em aberto com o titulo '" + titulo + "'.",
+                    "Use outro titulo, ou conclua/exclua a tarefa existente antes.");
         }
     }
 }

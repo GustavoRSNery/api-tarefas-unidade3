@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface TarefaRepository extends JpaRepository<Tarefa, Long> {
 
-    /** Existe outra tarefa NÃO concluída com o mesmo título (sem diferenciar maiúsculas)? */
+    /** Existe outra tarefa NAO concluida com o mesmo titulo (sem diferenciar maiusculas)? */
     @Query("""
             select count(t) > 0 from Tarefa t
             where lower(t.titulo) = lower(:titulo)
@@ -20,7 +20,7 @@ public interface TarefaRepository extends JpaRepository<Tarefa, Long> {
             """)
     boolean existeTituloEmAberto(@Param("titulo") String titulo, @Param("ignorarId") Long ignorarId);
 
-    /** Filtros opcionais da v2: parâmetro nulo = não filtra. */
+    /** Filtros opcionais da v2: parametro nulo = nao filtra. */
     @Query("""
             select t from Tarefa t
             where (:status is null or t.status = :status)

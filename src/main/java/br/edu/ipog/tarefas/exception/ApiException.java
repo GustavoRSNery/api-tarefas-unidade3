@@ -3,9 +3,9 @@ package br.edu.ipog.tarefas.exception;
 import org.springframework.http.HttpStatus;
 
 /**
- * Base das exceções de negócio da API. Cada subclasse já carrega
- * o status HTTP, um código estável (para o cliente tratar por programa)
- * e uma dica de como corrigir — o {@link GlobalExceptionHandler} só formata.
+ * Base das excecoes de negocio da API. Cada subclasse ja carrega
+ * o status HTTP, um codigo estavel (para o cliente tratar por programa)
+ * e uma dica de como corrigir — o {@link GlobalExceptionHandler} so formata.
  */
 public abstract class ApiException extends RuntimeException {
 

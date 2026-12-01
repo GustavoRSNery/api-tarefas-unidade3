@@ -165,6 +165,8 @@ Todas as requisições de sucesso e de erro, com as respostas **reais** (cabeça
 
 ## 4. Tratamento de erros
 
+As mensagens da API são escritas sem acento (ASCII puro), para evitar problemas de codificação em clientes e terminais.
+
 Toda falha, em qualquer versão, devolve o **mesmo formato** (`ErroResposta`), montado em um único lugar: `exception/GlobalExceptionHandler`.
 
 ```json
@@ -173,10 +175,10 @@ Toda falha, em qualquer versão, devolve o **mesmo formato** (`ErroResposta`), m
   "status": 400,
   "erro": "Bad Request",
   "codigo": "VALOR_INVALIDO",
-  "mensagem": "Valor 'URGENTE' inválido para o campo 'prioridade'.",
+  "mensagem": "Valor 'URGENTE' invalido para o campo 'prioridade'.",
   "dica": "Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA.",
   "caminho": "/api/v2/tarefas",
-  "campos": [ { "campo": "prioridade", "mensagem": "valor inválido", "valorRejeitado": "URGENTE" } ]
+  "campos": [ { "campo": "prioridade", "mensagem": "valor invalido", "valorRejeitado": "URGENTE" } ]
 }
 ```
 

@@ -29,13 +29,13 @@ import java.net.URI;
 import java.util.List;
 
 /**
- * Versão 1 — contrato das unidades 1 e 2 (CRUD simples).
- * Também responde em /api/tarefas (caminho antigo, sem versão), marcado como depreciado
+ * Versao 1 — contrato das unidades 1 e 2 (CRUD simples).
+ * Tambem responde em /api/tarefas (caminho antigo, sem versao), marcado como depreciado
  * pelo {@link br.edu.ipog.tarefas.config.VersionamentoConfig}.
  */
 @RestController
 @RequestMapping(path = {"/api/v1/tarefas", "/api/tarefas"}, produces = MediaType.APPLICATION_JSON_VALUE)
-@Tag(name = "Tarefas v1", description = "CRUD básico de tarefas (contrato original, estável)")
+@Tag(name = "Tarefas v1", description = "CRUD basico de tarefas (contrato original, estavel)")
 @ApiResponse(responseCode = "500", description = "Erro inesperado no servidor",
         content = @Content(schema = @Schema(implementation = ErroResposta.class)))
 public class TarefaControllerV1 {
@@ -56,20 +56,20 @@ public class TarefaControllerV1 {
     @GetMapping("/{id}")
     @Operation(summary = "Busca uma tarefa pelo id")
     @ApiResponse(responseCode = "200", description = "Tarefa encontrada")
-    @ApiResponse(responseCode = "400", description = "Id não numérico ou ≤ 0",
+    @ApiResponse(responseCode = "400", description = "Id nao numerico ou ≤ 0",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "404", description = "Tarefa não existe",
+    @ApiResponse(responseCode = "404", description = "Tarefa nao existe",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     public TarefaResponseV1 buscar(@Parameter(example = "1") @PathVariable @Positive Long id) {
         return TarefaMapper.paraV1(service.buscarPorId(id));
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Cria uma tarefa", description = "Retorna 201 com o cabeçalho Location apontando para a nova tarefa.")
+    @Operation(summary = "Cria uma tarefa", description = "Retorna 201 com o cabecalho Location apontando para a nova tarefa.")
     @ApiResponse(responseCode = "201", description = "Criada")
-    @ApiResponse(responseCode = "400", description = "Campos inválidos ou JSON malformado",
+    @ApiResponse(responseCode = "400", description = "Campos invalidos ou JSON malformado",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "409", description = "Já existe tarefa em aberto com o mesmo título",
+    @ApiResponse(responseCode = "409", description = "Ja existe tarefa em aberto com o mesmo titulo",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     @ApiResponse(responseCode = "415", description = "Content-Type diferente de application/json",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
@@ -81,14 +81,14 @@ public class TarefaControllerV1 {
     }
 
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Atualiza uma tarefa (substituição completa)",
-            description = "Substitui título, descrição, status e data limite. A prioridade (campo da v2) é preservada.")
+    @Operation(summary = "Atualiza uma tarefa (substituicao completa)",
+            description = "Substitui titulo, descricao, status e data limite. A prioridade (campo da v2) e preservada.")
     @ApiResponse(responseCode = "200", description = "Atualizada")
-    @ApiResponse(responseCode = "400", description = "Campos inválidos",
+    @ApiResponse(responseCode = "400", description = "Campos invalidos",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "404", description = "Tarefa não existe",
+    @ApiResponse(responseCode = "404", description = "Tarefa nao existe",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "409", description = "Título duplicado",
+    @ApiResponse(responseCode = "409", description = "Titulo duplicado",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     public TarefaResponseV1 atualizar(@Parameter(example = "1") @PathVariable @Positive Long id,
                                       @Valid @RequestBody TarefaRequestV1 request) {
@@ -97,8 +97,8 @@ public class TarefaControllerV1 {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Exclui uma tarefa")
-    @ApiResponse(responseCode = "204", description = "Excluída (sem corpo)")
-    @ApiResponse(responseCode = "404", description = "Tarefa não existe",
+    @ApiResponse(responseCode = "204", description = "Excluida (sem corpo)")
+    @ApiResponse(responseCode = "404", description = "Tarefa nao existe",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     public ResponseEntity<Void> excluir(@Parameter(example = "1") @PathVariable @Positive Long id) {
         service.excluir(id);

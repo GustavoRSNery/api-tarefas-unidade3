@@ -1,64 +1,66 @@
-$ -X POST http://127.0.0.1:8093/api/v2/tarefas -H Content-Type: application/json -d {"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","prioridade":"ALTA","dataLimite":"2026-12-15"}
+############ CASOS DE SUCESSO ############
+
+$ curl -X POST http://127.0.0.1:8093/api/v2/tarefas -H Content-Type: application/json -d {"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","prioridade":"ALTA","dataLimite":"2026-12-15"}
 HTTP/1.1 201 
 API-Version: 2
 Location: http://127.0.0.1:8093/api/v2/tarefas/1
 Content-Type: application/json
 
-{"id":1,"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","status":"PENDENTE","prioridade":"ALTA","dataLimite":"2026-12-15","atrasada":false,"criadaEm":"2026-11-30T22:08:50.7800254","atualizadaEm":"2026-11-30T22:08:50.7800254"}
+{"id":1,"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","status":"PENDENTE","prioridade":"ALTA","dataLimite":"2026-12-15","atrasada":false,"criadaEm":"2026-11-30T22:12:45.9734287","atualizadaEm":"2026-11-30T22:12:45.9734287"}
 
 
-$ -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo":"Estudar Spring Boot"}
+$ curl -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo":"Estudar Spring Boot"}
 HTTP/1.1 201 
 API-Version: 1
 Location: http://127.0.0.1:8093/api/v1/tarefas/2
 Content-Type: application/json
 
-{"id":2,"titulo":"Estudar Spring Boot","descricao":null,"status":"PENDENTE","dataLimite":null,"criadaEm":"2026-11-30T22:08:50.8688028","atualizadaEm":"2026-11-30T22:08:50.8688028"}
+{"id":2,"titulo":"Estudar Spring Boot","descricao":null,"status":"PENDENTE","dataLimite":null,"criadaEm":"2026-11-30T22:12:46.0802898","atualizadaEm":"2026-11-30T22:12:46.0802898"}
 
 
-$ http://127.0.0.1:8093/api/v1/tarefas
+$ curl http://127.0.0.1:8093/api/v1/tarefas
 HTTP/1.1 200 
 API-Version: 1
 Content-Type: application/json
-Content-Length: 394
+Content-Length: 392
 
-[{"id":1,"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","status":"PENDENTE","dataLimite":"2026-12-15","criadaEm":"2026-11-30T22:08:50.780025","atualizadaEm":"2026-11-30T22:08:50.780025"},{"id":2,"titulo":"Estudar Spring Boot","descricao":null,"status":"PENDENTE","dataLimite":null,"criadaEm":"2026-11-30T22:08:50.868803","atualizadaEm":"2026-11-30T22:08:50.868803"}]
+[{"id":1,"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","status":"PENDENTE","dataLimite":"2026-12-15","criadaEm":"2026-11-30T22:12:45.973429","atualizadaEm":"2026-11-30T22:12:45.973429"},{"id":2,"titulo":"Estudar Spring Boot","descricao":null,"status":"PENDENTE","dataLimite":null,"criadaEm":"2026-11-30T22:12:46.08029","atualizadaEm":"2026-11-30T22:12:46.08029"}]
 
 
-$ http://127.0.0.1:8093/api/v2/tarefas?prioridade=ALTA&tamanho=5&ordenarPor=dataLimite&direcao=ASC
+$ curl http://127.0.0.1:8093/api/v2/tarefas?prioridade=ALTA&tamanho=5&ordenarPor=dataLimite&direcao=ASC
 HTTP/1.1 200 
 API-Version: 2
 Content-Type: application/json
 Content-Length: 338
 
-{"conteudo":[{"id":1,"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","status":"PENDENTE","prioridade":"ALTA","dataLimite":"2026-12-15","atrasada":false,"criadaEm":"2026-11-30T22:08:50.780025","atualizadaEm":"2026-11-30T22:08:50.780025"}],"pagina":0,"tamanho":5,"totalElementos":1,"totalPaginas":1,"ultima":true}
+{"conteudo":[{"id":1,"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","status":"PENDENTE","prioridade":"ALTA","dataLimite":"2026-12-15","atrasada":false,"criadaEm":"2026-11-30T22:12:45.973429","atualizadaEm":"2026-11-30T22:12:45.973429"}],"pagina":0,"tamanho":5,"totalElementos":1,"totalPaginas":1,"ultima":true}
 
 
-$ -X PUT http://127.0.0.1:8093/api/v1/tarefas/2 -H Content-Type: application/json -d {"titulo":"Estudar Spring Boot 4","status":"EM_ANDAMENTO"}
+$ curl -X PUT http://127.0.0.1:8093/api/v1/tarefas/2 -H Content-Type: application/json -d {"titulo":"Estudar Spring Boot 4","status":"EM_ANDAMENTO"}
 HTTP/1.1 200 
 API-Version: 1
 Content-Type: application/json
 Content-Length: 184
 
-{"id":2,"titulo":"Estudar Spring Boot 4","descricao":null,"status":"EM_ANDAMENTO","dataLimite":null,"criadaEm":"2026-11-30T22:08:50.868803","atualizadaEm":"2026-11-30T22:08:51.094476"}
+{"id":2,"titulo":"Estudar Spring Boot 4","descricao":null,"status":"EM_ANDAMENTO","dataLimite":null,"criadaEm":"2026-11-30T22:12:46.08029","atualizadaEm":"2026-11-30T22:12:46.3107637"}
 
 
-$ -X PATCH http://127.0.0.1:8093/api/v2/tarefas/1/status -H Content-Type: application/json -d {"status":"CONCLUIDA"}
+$ curl -X PATCH http://127.0.0.1:8093/api/v2/tarefas/1/status -H Content-Type: application/json -d {"status":"CONCLUIDA"}
 HTTP/1.1 200 
 API-Version: 2
 Content-Type: application/json
 Content-Length: 252
 
-{"id":1,"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","status":"CONCLUIDA","prioridade":"ALTA","dataLimite":"2026-12-15","atrasada":false,"criadaEm":"2026-11-30T22:08:50.780025","atualizadaEm":"2026-11-30T22:08:51.1636777"}
+{"id":1,"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","status":"CONCLUIDA","prioridade":"ALTA","dataLimite":"2026-12-15","atrasada":false,"criadaEm":"2026-11-30T22:12:45.973429","atualizadaEm":"2026-11-30T22:12:46.3757349"}
 
 
-$ -X DELETE http://127.0.0.1:8093/api/v2/tarefas/2
+$ curl -X DELETE http://127.0.0.1:8093/api/v2/tarefas/2
 HTTP/1.1 204 
 API-Version: 2
 
 
 
-$ http://127.0.0.1:8093/api/tarefas
+$ curl http://127.0.0.1:8093/api/tarefas
 HTTP/1.1 200 
 API-Version: 1
 Deprecation: true
@@ -66,121 +68,118 @@ Link: </api/v1/tarefas>; rel="successor-version"
 Content-Type: application/json
 Content-Length: 216
 
-[{"id":1,"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","status":"CONCLUIDA","dataLimite":"2026-12-15","criadaEm":"2026-11-30T22:08:50.780025","atualizadaEm":"2026-11-30T22:08:51.163678"}]
+[{"id":1,"titulo":"Entregar unidade 3","descricao":"Versionamento, erros e Swagger","status":"CONCLUIDA","dataLimite":"2026-12-15","criadaEm":"2026-11-30T22:12:45.973429","atualizadaEm":"2026-11-30T22:12:46.375735"}]
 
 
 ############ CASOS DE ERRO ############
 
-$ -X POST http://127.0.0.1:8093/api/v2/tarefas -H Content-Type: application/json -d {"titulo":"","descricao":"ok"}
+$ curl -X POST http://127.0.0.1:8093/api/v2/tarefas -H Content-Type: application/json -d {"titulo":"","descricao":"ok"}
 HTTP/1.1 400 
 API-Version: 2
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.3537564-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO","mensagem":"Um ou mais campos são inválidos.","dica":"Corrija os campos listados em 'campos' e reenvie.","caminho":"/api/v2/tarefas","campos":[{"campo":"titulo","mensagem":"o título deve ter entre 3 e 100 caracteres","valorRejeitado":""},{"campo":"titulo","mensagem":"o título é obrigatório","valorRejeitado":""}]}
+{"timestamp":"2026-11-30T22:12:46.5554891-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO","mensagem":"Um ou mais campos sao invalidos.","dica":"Corrija os campos listados em 'campos' e reenvie.","caminho":"/api/v2/tarefas","campos":[{"campo":"titulo","mensagem":"o titulo deve ter entre 3 e 100 caracteres","valorRejeitado":""},{"campo":"titulo","mensagem":"o titulo e obrigatorio","valorRejeitado":""}]}
 
 
-$ -X POST http://127.0.0.1:8093/api/v2/tarefas -H Content-Type: application/json -d {"titulo":"Teste","prioridade":"URGENTE"}
+$ curl -X POST http://127.0.0.1:8093/api/v2/tarefas -H Content-Type: application/json -d {"titulo":"Teste","prioridade":"URGENTE"}
 HTTP/1.1 400 
 API-Version: 2
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.4125763-03:00","status":400,"erro":"Bad Request","codigo":"VALOR_INVALIDO","mensagem":"Valor 'URGENTE' inválido para o campo 'prioridade'.","dica":"Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA.","caminho":"/api/v2/tarefas","campos":[{"campo":"prioridade","mensagem":"valor inválido","valorRejeitado":"URGENTE"}]}
+{"timestamp":"2026-11-30T22:12:46.6160037-03:00","status":400,"erro":"Bad Request","codigo":"VALOR_INVALIDO","mensagem":"Valor 'URGENTE' invalido para o campo 'prioridade'.","dica":"Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA.","caminho":"/api/v2/tarefas","campos":[{"campo":"prioridade","mensagem":"valor invalido","valorRejeitado":"URGENTE"}]}
 
 
-$ -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo":"Teste","dataLimite":"15/12/2026"}
+$ curl -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo":"Teste","dataLimite":"15/12/2026"}
 HTTP/1.1 400 
 API-Version: 1
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.475845-03:00","status":400,"erro":"Bad Request","codigo":"VALOR_INVALIDO","mensagem":"Valor '15/12/2026' inválido para o campo 'dataLimite'.","dica":"Use o formato yyyy-MM-dd, por exemplo 2026-12-15.","caminho":"/api/v1/tarefas","campos":[{"campo":"dataLimite","mensagem":"valor inválido","valorRejeitado":"15/12/2026"}]}
+{"timestamp":"2026-11-30T22:12:46.6780122-03:00","status":400,"erro":"Bad Request","codigo":"VALOR_INVALIDO","mensagem":"Valor '15/12/2026' invalido para o campo 'dataLimite'.","dica":"Use o formato yyyy-MM-dd, por exemplo 2026-12-15.","caminho":"/api/v1/tarefas","campos":[{"campo":"dataLimite","mensagem":"valor invalido","valorRejeitado":"15/12/2026"}]}
 
 
-$ -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo":"Teste","dataLimite":"2020-01-01"}
+$ curl -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo":"Teste","dataLimite":"2020-01-01"}
 HTTP/1.1 400 
 API-Version: 1
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.528957-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO","mensagem":"Um ou mais campos são inválidos.","dica":"Informe uma data de hoje em diante, no formato yyyy-MM-dd.","caminho":"/api/v1/tarefas","campos":[{"campo":"dataLimite","mensagem":"a data limite não pode estar no passado","valorRejeitado":null}]}
+{"timestamp":"2026-11-30T22:12:46.7435123-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO","mensagem":"Um ou mais campos sao invalidos.","dica":"Informe uma data de hoje em diante, no formato yyyy-MM-dd.","caminho":"/api/v1/tarefas","campos":[{"campo":"dataLimite","mensagem":"a data limite nao pode estar no passado","valorRejeitado":null}]}
 
 
-$ -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo": 
+$ curl -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo": 
 HTTP/1.1 400 
 API-Version: 1
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.5876986-03:00","status":400,"erro":"Bad Request","codigo":"JSON_INVALIDO","mensagem":"O corpo da requisição está ausente ou não é um JSON válido.","dica":"Envie um JSON bem formado, com aspas duplas e sem vírgula sobrando.","caminho":"/api/v1/tarefas"}
+{"timestamp":"2026-11-30T22:12:46.8045744-03:00","status":400,"erro":"Bad Request","codigo":"JSON_INVALIDO","mensagem":"O corpo da requisicao esta ausente ou nao e um JSON valido.","dica":"Envie um JSON bem formado, com aspas duplas e sem virgula sobrando.","caminho":"/api/v1/tarefas"}
 
 
-$ -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo":"Revisar"} -o /dev/null
-
-
-$ -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo":"REVISAR"}
+$ curl -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: application/json -d {"titulo":"REVISAR"}
 HTTP/1.1 409 
 API-Version: 1
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.6693351-03:00","status":409,"erro":"Conflict","codigo":"CONFLITO","mensagem":"Já existe uma tarefa em aberto com o título 'REVISAR'.","dica":"Use outro título, ou conclua/exclua a tarefa existente antes.","caminho":"/api/v1/tarefas"}
+{"timestamp":"2026-11-30T22:12:46.8953109-03:00","status":409,"erro":"Conflict","codigo":"CONFLITO","mensagem":"Ja existe uma tarefa em aberto com o titulo 'REVISAR'.","dica":"Use outro titulo, ou conclua/exclua a tarefa existente antes.","caminho":"/api/v1/tarefas"}
 
 
-$ http://127.0.0.1:8093/api/v1/tarefas/999
+$ curl http://127.0.0.1:8093/api/v1/tarefas/999
 HTTP/1.1 404 
 API-Version: 1
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.7316863-03:00","status":404,"erro":"Not Found","codigo":"RECURSO_NAO_ENCONTRADO","mensagem":"Tarefa com id 999 não foi encontrada.","dica":"Confira o id. Use GET na coleção para ver os ids existentes.","caminho":"/api/v1/tarefas/999"}
+{"timestamp":"2026-11-30T22:12:46.9527036-03:00","status":404,"erro":"Not Found","codigo":"RECURSO_NAO_ENCONTRADO","mensagem":"Tarefa com id 999 nao foi encontrada.","dica":"Confira o id. Use GET na colecao para ver os ids existentes.","caminho":"/api/v1/tarefas/999"}
 
 
-$ http://127.0.0.1:8093/api/v1/tarefas/abc
+$ curl http://127.0.0.1:8093/api/v1/tarefas/abc
 HTTP/1.1 400 
 API-Version: 1
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.7750461-03:00","status":400,"erro":"Bad Request","codigo":"PARAMETRO_INVALIDO","mensagem":"Valor 'abc' inválido para o parâmetro 'id'.","dica":"Esperado um valor do tipo Long.","caminho":"/api/v1/tarefas/abc","campos":[{"campo":"id","mensagem":"valor inválido","valorRejeitado":"abc"}]}
+{"timestamp":"2026-11-30T22:12:47.0170259-03:00","status":400,"erro":"Bad Request","codigo":"PARAMETRO_INVALIDO","mensagem":"Valor 'abc' invalido para o parametro 'id'.","dica":"Esperado um valor do tipo Long.","caminho":"/api/v1/tarefas/abc","campos":[{"campo":"id","mensagem":"valor invalido","valorRejeitado":"abc"}]}
 
 
-$ http://127.0.0.1:8093/api/v2/tarefas?tamanho=500
+$ curl http://127.0.0.1:8093/api/v2/tarefas?tamanho=500
 HTTP/1.1 400 
 API-Version: 2
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.8238365-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO","mensagem":"Um ou mais parâmetros são inválidos.","dica":"Corrija os parâmetros listados em 'campos'.","caminho":"/api/v2/tarefas","campos":[{"campo":"tamanho","mensagem":"o tamanho deve ser no máximo 100","valorRejeitado":500}]}
+{"timestamp":"2026-11-30T22:12:47.0803567-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO","mensagem":"Um ou mais parametros sao invalidos.","dica":"Corrija os parametros listados em 'campos'.","caminho":"/api/v2/tarefas","campos":[{"campo":"tamanho","mensagem":"o tamanho deve ser no maximo 100","valorRejeitado":500}]}
 
 
-$ http://127.0.0.1:8093/api/v2/tarefas?ordenarPor=senha
+$ curl http://127.0.0.1:8093/api/v2/tarefas?ordenarPor=senha
 HTTP/1.1 400 
 API-Version: 2
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.8681178-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO","mensagem":"Um ou mais campos são inválidos.","dica":"Valores aceitos: criadaEm, dataLimite, id, prioridade, status, titulo.","caminho":"/api/v2/tarefas","campos":[{"campo":"ordenarPor","mensagem":"não é possível ordenar por 'senha'","valorRejeitado":null}]}
+{"timestamp":"2026-11-30T22:12:47.1391231-03:00","status":400,"erro":"Bad Request","codigo":"VALIDACAO","mensagem":"Um ou mais campos sao invalidos.","dica":"Valores aceitos: criadaEm, dataLimite, id, prioridade, status, titulo.","caminho":"/api/v2/tarefas","campos":[{"campo":"ordenarPor","mensagem":"nao e possivel ordenar por 'senha'","valorRejeitado":null}]}
 
 
-$ -X PATCH http://127.0.0.1:8093/api/v2/tarefas/1/status -H Content-Type: application/json -d {"status":"CONCLUIDA"}
+$ curl -X PATCH http://127.0.0.1:8093/api/v2/tarefas/1/status -H Content-Type: application/json -d {"status":"CONCLUIDA"}
 HTTP/1.1 409 
 API-Version: 2
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.9217941-03:00","status":409,"erro":"Conflict","codigo":"CONFLITO","mensagem":"A tarefa 1 já está com o status CONCLUIDA.","dica":"Envie um status diferente do atual.","caminho":"/api/v2/tarefas/1/status"}
+{"timestamp":"2026-11-30T22:12:47.2038185-03:00","status":409,"erro":"Conflict","codigo":"CONFLITO","mensagem":"A tarefa 1 ja esta com o status CONCLUIDA.","dica":"Envie um status diferente do atual.","caminho":"/api/v2/tarefas/1/status"}
 
 
-$ -X DELETE http://127.0.0.1:8093/api/v1/tarefas
+$ curl -X DELETE http://127.0.0.1:8093/api/v1/tarefas
 HTTP/1.1 405 
 Allow: POST, GET
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:51.9682532-03:00","status":405,"erro":"Method Not Allowed","codigo":"METODO_NAO_PERMITIDO","mensagem":"O método DELETE não é aceito em '/api/v1/tarefas'.","dica":"Métodos aceitos neste caminho: POST, GET.","caminho":"/api/v1/tarefas"}
+{"timestamp":"2026-11-30T22:12:47.2652344-03:00","status":405,"erro":"Method Not Allowed","codigo":"METODO_NAO_PERMITIDO","mensagem":"O metodo DELETE nao e aceito em '/api/v1/tarefas'.","dica":"Metodos aceitos neste caminho: POST, GET.","caminho":"/api/v1/tarefas"}
 
 
-$ -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: text/plain -d oi
+$ curl -X POST http://127.0.0.1:8093/api/v1/tarefas -H Content-Type: text/plain -d oi
 HTTP/1.1 415 
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:52.029348-03:00","status":415,"erro":"Unsupported Media Type","codigo":"TIPO_DE_MIDIA_NAO_SUPORTADO","mensagem":"Content-Type 'text/plain' não é suportado.","dica":"Envie o cabeçalho Content-Type: application/json.","caminho":"/api/v1/tarefas"}
+{"timestamp":"2026-11-30T22:12:47.3297112-03:00","status":415,"erro":"Unsupported Media Type","codigo":"TIPO_DE_MIDIA_NAO_SUPORTADO","mensagem":"Content-Type 'text/plain' nao e suportado.","dica":"Envie o cabecalho Content-Type: application/json.","caminho":"/api/v1/tarefas"}
 
 
-$ http://127.0.0.1:8093/api/v3/tarefas
+$ curl http://127.0.0.1:8093/api/v3/tarefas
 HTTP/1.1 404 
 Content-Type: application/json
 
-{"timestamp":"2026-11-30T22:08:52.0826614-03:00","status":404,"erro":"Not Found","codigo":"ROTA_NAO_ENCONTRADA","mensagem":"O caminho '/api/v3/tarefas' não existe nesta API.","dica":"Use /api/v1/tarefas ou /api/v2/tarefas. Lista completa em /swagger-ui.html.","caminho":"/api/v3/tarefas"}
+{"timestamp":"2026-11-30T22:12:47.3965231-03:00","status":404,"erro":"Not Found","codigo":"ROTA_NAO_ENCONTRADA","mensagem":"O caminho '/api/v3/tarefas' nao existe nesta API.","dica":"Use /api/v1/tarefas ou /api/v2/tarefas. Lista completa em /swagger-ui.html.","caminho":"/api/v3/tarefas"}
 
 

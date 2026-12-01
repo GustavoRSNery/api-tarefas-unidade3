@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "API de Tarefas Pessoais",
-        "description": "API RESTful para criar, listar, atualizar e excluir tarefas pessoais.\n\n**Versionamento por URL**: `/api/v1/...` (contrato original, est\u00c3\u00a1vel) e\n`/api/v2/...` (prioridade, pagina\u00c3\u00a7\u00c3\u00a3o, filtros e PATCH de status).\nO caminho antigo `/api/tarefas` ainda responde como v1, com o cabe\u00c3\u00a7alho `Deprecation: true`.\n\n**Erros**: toda falha devolve o mesmo corpo `ErroResposta`\n(status, c\u00c3\u00b3digo est\u00c3\u00a1vel, mensagem, dica de corre\u00c3\u00a7\u00c3\u00a3o, campos inv\u00c3\u00a1lidos).\n",
+        "description": "API RESTful para criar, listar, atualizar e excluir tarefas pessoais.\n\n**Versionamento por URL**: `/api/v1/...` (contrato original, estavel) e\n`/api/v2/...` (prioridade, paginacao, filtros e PATCH de status).\nO caminho antigo `/api/tarefas` ainda responde como v1, com o cabecalho `Deprecation: true`.\n\n**Erros**: toda falha devolve o mesmo corpo `ErroResposta`\n(status, codigo estavel, mensagem, dica de correcao, campos invalidos).\n",
         "contact": {
             "name": "Gustavo Nery"
         },
@@ -17,7 +17,7 @@
     "tags": [
         {
             "name": "Tarefas v2",
-            "description": "Tarefas com prioridade, pagina\u00c3\u00a7\u00c3\u00a3o, filtros e troca de status"
+            "description": "Tarefas com prioridade, paginacao, filtros e troca de status"
         }
     ],
     "paths": {
@@ -53,7 +53,7 @@
                         }
                     },
                     "400": {
-                        "description": "Id n\u00c3\u00a3o num\u00c3\u00a9rico ou \u00e2\u2030\u00a4 0",
+                        "description": "Id nao numerico ou \u00e2\u2030\u00a4 0",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -63,7 +63,7 @@
                         }
                     },
                     "404": {
-                        "description": "Tarefa n\u00c3\u00a3o existe",
+                        "description": "Tarefa nao existe",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -88,8 +88,8 @@
                 "tags": [
                     "Tarefas v2"
                 ],
-                "summary": "Atualiza uma tarefa (substitui\u00c3\u00a7\u00c3\u00a3o completa)",
-                "description": "Se 'prioridade' vier nula, a prioridade atual \u00c3\u00a9 mantida.",
+                "summary": "Atualiza uma tarefa (substituicao completa)",
+                "description": "Se 'prioridade' vier nula, a prioridade atual e mantida.",
                 "operationId": "atualizar",
                 "parameters": [
                     {
@@ -126,7 +126,7 @@
                         }
                     },
                     "400": {
-                        "description": "Campos inv\u00c3\u00a1lidos",
+                        "description": "Campos invalidos",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -136,7 +136,7 @@
                         }
                     },
                     "404": {
-                        "description": "Tarefa n\u00c3\u00a3o existe",
+                        "description": "Tarefa nao existe",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -146,7 +146,7 @@
                         }
                     },
                     "409": {
-                        "description": "T\u00c3\u00adtulo duplicado",
+                        "description": "Titulo duplicado",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -188,10 +188,10 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "Exclu\u00c3\u00adda (sem corpo)"
+                        "description": "Excluida (sem corpo)"
                     },
                     "404": {
-                        "description": "Tarefa n\u00c3\u00a3o existe",
+                        "description": "Tarefa nao existe",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -218,7 +218,7 @@
                 "tags": [
                     "Tarefas v2"
                 ],
-                "summary": "Lista tarefas com pagina\u00c3\u00a7\u00c3\u00a3o, filtros e ordena\u00c3\u00a7\u00c3\u00a3o",
+                "summary": "Lista tarefas com paginacao, filtros e ordenacao",
                 "description": "Exemplo: /api/v2/tarefas?status=PENDENTE&prioridade=ALTA&pagina=0&tamanho=5&ordenarPor=dataLimite&direcao=ASC",
                 "operationId": "listar",
                 "parameters": [
@@ -253,7 +253,7 @@
                     {
                         "name": "pagina",
                         "in": "query",
-                        "description": "P\u00c3\u00a1gina (come\u00c3\u00a7a em 0)",
+                        "description": "Pagina (comeca em 0)",
                         "required": false,
                         "schema": {
                             "type": "integer",
@@ -266,7 +266,7 @@
                     {
                         "name": "tamanho",
                         "in": "query",
-                        "description": "Itens por p\u00c3\u00a1gina (1 a 100)",
+                        "description": "Itens por pagina (1 a 100)",
                         "required": false,
                         "schema": {
                             "type": "integer",
@@ -280,7 +280,7 @@
                     {
                         "name": "ordenarPor",
                         "in": "query",
-                        "description": "Campo de ordena\u00c3\u00a7\u00c3\u00a3o: id, titulo, status, prioridade, dataLimite, criadaEm",
+                        "description": "Campo de ordenacao: id, titulo, status, prioridade, dataLimite, criadaEm",
                         "required": false,
                         "schema": {
                             "type": "string",
@@ -306,7 +306,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "P\u00c3\u00a1gina de tarefas",
+                        "description": "Pagina de tarefas",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -316,7 +316,7 @@
                         }
                     },
                     "400": {
-                        "description": "Filtro, p\u00c3\u00a1gina, tamanho ou ordena\u00c3\u00a7\u00c3\u00a3o inv\u00c3\u00a1lidos",
+                        "description": "Filtro, pagina, tamanho ou ordenacao invalidos",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -342,7 +342,7 @@
                     "Tarefas v2"
                 ],
                 "summary": "Cria uma tarefa",
-                "description": "Retorna 201 e o cabe\u00c3\u00a7alho Location.",
+                "description": "Retorna 201 e o cabecalho Location.",
                 "operationId": "criar",
                 "requestBody": {
                     "content": {
@@ -366,7 +366,7 @@
                         }
                     },
                     "400": {
-                        "description": "Campos inv\u00c3\u00a1lidos, enum desconhecido, data no passado ou JSON malformado",
+                        "description": "Campos invalidos, enum desconhecido, data no passado ou JSON malformado",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -376,7 +376,7 @@
                         }
                     },
                     "409": {
-                        "description": "J\u00c3\u00a1 existe tarefa em aberto com o mesmo t\u00c3\u00adtulo",
+                        "description": "Ja existe tarefa em aberto com o mesmo titulo",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -413,7 +413,7 @@
                 "tags": [
                     "Tarefas v2"
                 ],
-                "summary": "Troca s\u00c3\u00b3 o status da tarefa",
+                "summary": "Troca so o status da tarefa",
                 "description": "Ex.: marcar como CONCLUIDA sem reenviar a tarefa inteira.",
                 "operationId": "alterarStatus",
                 "parameters": [
@@ -461,7 +461,7 @@
                         }
                     },
                     "404": {
-                        "description": "Tarefa n\u00c3\u00a3o existe",
+                        "description": "Tarefa nao existe",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -471,7 +471,7 @@
                         }
                     },
                     "409": {
-                        "description": "Tarefa j\u00c3\u00a1 est\u00c3\u00a1 nesse status",
+                        "description": "Tarefa ja esta nesse status",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -498,7 +498,7 @@
         "schemas": {
             "TarefaRequestV2": {
                 "type": "object",
-                "description": "Corpo de cria\u00c3\u00a7\u00c3\u00a3o/atualiza\u00c3\u00a7\u00c3\u00a3o na v2 (acrescenta prioridade)",
+                "description": "Corpo de criacao/atualizacao na v2 (acrescenta prioridade)",
                 "properties": {
                     "titulo": {
                         "type": "string",
@@ -508,13 +508,13 @@
                     },
                     "descricao": {
                         "type": "string",
-                        "example": "Versionamento, exce\u00c3\u00a7\u00c3\u00b5es e Swagger",
+                        "example": "Versionamento, excecoes e Swagger",
                         "maxLength": 500,
                         "minLength": 0
                     },
                     "status": {
                         "type": "string",
-                        "description": "Opcional; padr\u00c3\u00a3o PENDENTE",
+                        "description": "Opcional; padrao PENDENTE",
                         "enum": [
                             "PENDENTE",
                             "EM_ANDAMENTO",
@@ -524,7 +524,7 @@
                     },
                     "prioridade": {
                         "type": "string",
-                        "description": "Opcional; padr\u00c3\u00a3o MEDIA na cria\u00c3\u00a7\u00c3\u00a3o, mant\u00c3\u00a9m a atual na atualiza\u00c3\u00a7\u00c3\u00a3o",
+                        "description": "Opcional; padrao MEDIA na criacao, mantem a atual na atualizacao",
                         "enum": [
                             "BAIXA",
                             "MEDIA",
@@ -535,7 +535,7 @@
                     "dataLimite": {
                         "type": "string",
                         "format": "date",
-                        "description": "Formato yyyy-MM-dd; na cria\u00c3\u00a7\u00c3\u00a3o n\u00c3\u00a3o pode estar no passado",
+                        "description": "Formato yyyy-MM-dd; na criacao nao pode estar no passado",
                         "example": "2026-12-15"
                     }
                 },
@@ -552,14 +552,14 @@
                     },
                     "mensagem": {
                         "type": "string",
-                        "example": "o t\u00c3\u00adtulo \u00c3\u00a9 obrigat\u00c3\u00b3rio"
+                        "example": "o titulo e obrigatorio"
                     },
                     "valorRejeitado": {}
                 }
             },
             "ErroResposta": {
                 "type": "object",
-                "description": "Corpo padr\u00c3\u00a3o de qualquer resposta de erro",
+                "description": "Corpo padrao de qualquer resposta de erro",
                 "properties": {
                     "timestamp": {
                         "type": "string",
@@ -577,12 +577,12 @@
                     },
                     "codigo": {
                         "type": "string",
-                        "description": "C\u00c3\u00b3digo est\u00c3\u00a1vel para tratamento por programa",
+                        "description": "Codigo estavel para tratamento por programa",
                         "example": "VALIDACAO"
                     },
                     "mensagem": {
                         "type": "string",
-                        "example": "Um ou mais campos s\u00c3\u00a3o inv\u00c3\u00a1lidos."
+                        "example": "Um ou mais campos sao invalidos."
                     },
                     "dica": {
                         "type": "string",
@@ -595,14 +595,14 @@
                     },
                     "campos": {
                         "type": "array",
-                        "description": "Presente s\u00c3\u00b3 em erros de valida\u00c3\u00a7\u00c3\u00a3o",
+                        "description": "Presente so em erros de validacao",
                         "items": {
                             "$ref": "#/components/schemas/CampoInvalido"
                         }
                     },
                     "rastreio": {
                         "type": "string",
-                        "description": "Presente s\u00c3\u00b3 em erro 500: informe este id ao suporte",
+                        "description": "Presente so em erro 500: informe este id ao suporte",
                         "example": "3f2a9c1e"
                     }
                 }
@@ -621,7 +621,7 @@
                     },
                     "descricao": {
                         "type": "string",
-                        "example": "Versionamento, exce\u00c3\u00a7\u00c3\u00b5es e Swagger"
+                        "example": "Versionamento, excecoes e Swagger"
                     },
                     "status": {
                         "type": "string",
@@ -648,7 +648,7 @@
                     },
                     "atrasada": {
                         "type": "boolean",
-                        "description": "Prazo vencido e tarefa n\u00c3\u00a3o conclu\u00c3\u00adda",
+                        "description": "Prazo vencido e tarefa nao concluida",
                         "example": false
                     },
                     "criadaEm": {
@@ -663,7 +663,7 @@
             },
             "StatusRequestV2": {
                 "type": "object",
-                "description": "Troca s\u00c3\u00b3 o status da tarefa (PATCH)",
+                "description": "Troca so o status da tarefa (PATCH)",
                 "properties": {
                     "status": {
                         "type": "string",

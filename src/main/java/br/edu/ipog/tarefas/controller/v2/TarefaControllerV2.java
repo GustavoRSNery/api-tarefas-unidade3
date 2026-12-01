@@ -40,13 +40,13 @@ import java.net.URI;
 import java.util.Set;
 
 /**
- * Versão 2 — evolução sem quebrar a v1:
- * prioridade, campo calculado "atrasada", listagem paginada com filtros/ordenação
- * e PATCH para trocar só o status.
+ * Versao 2 — evolucao sem quebrar a v1:
+ * prioridade, campo calculado "atrasada", listagem paginada com filtros/ordenacao
+ * e PATCH para trocar so o status.
  */
 @RestController
 @RequestMapping(path = "/api/v2/tarefas", produces = MediaType.APPLICATION_JSON_VALUE)
-@Tag(name = "Tarefas v2", description = "Tarefas com prioridade, paginação, filtros e troca de status")
+@Tag(name = "Tarefas v2", description = "Tarefas com prioridade, paginacao, filtros e troca de status")
 @ApiResponse(responseCode = "500", description = "Erro inesperado no servidor",
         content = @Content(schema = @Schema(implementation = ErroResposta.class)))
 public class TarefaControllerV2 {
@@ -61,28 +61,28 @@ public class TarefaControllerV2 {
     }
 
     @GetMapping
-    @Operation(summary = "Lista tarefas com paginação, filtros e ordenação",
+    @Operation(summary = "Lista tarefas com paginacao, filtros e ordenacao",
             description = "Exemplo: /api/v2/tarefas?status=PENDENTE&prioridade=ALTA&pagina=0&tamanho=5&ordenarPor=dataLimite&direcao=ASC")
-    @ApiResponse(responseCode = "200", description = "Página de tarefas")
-    @ApiResponse(responseCode = "400", description = "Filtro, página, tamanho ou ordenação inválidos",
+    @ApiResponse(responseCode = "200", description = "Pagina de tarefas")
+    @ApiResponse(responseCode = "400", description = "Filtro, pagina, tamanho ou ordenacao invalidos",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     public PaginaResposta<TarefaResponseV2> listar(
             @Parameter(description = "Filtra por status") @RequestParam(required = false) StatusTarefa status,
             @Parameter(description = "Filtra por prioridade") @RequestParam(required = false) Prioridade prioridade,
-            @Parameter(description = "Página (começa em 0)", example = "0")
-            @RequestParam(defaultValue = "0") @Min(value = 0, message = "a página deve ser maior ou igual a 0") int pagina,
-            @Parameter(description = "Itens por página (1 a 100)", example = "10")
+            @Parameter(description = "Pagina (comeca em 0)", example = "0")
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "a pagina deve ser maior ou igual a 0") int pagina,
+            @Parameter(description = "Itens por pagina (1 a 100)", example = "10")
             @RequestParam(defaultValue = "10")
-            @Min(value = 1, message = "o tamanho deve ser no mínimo 1")
-            @Max(value = 100, message = "o tamanho deve ser no máximo 100") int tamanho,
-            @Parameter(description = "Campo de ordenação: id, titulo, status, prioridade, dataLimite, criadaEm", example = "id")
+            @Min(value = 1, message = "o tamanho deve ser no minimo 1")
+            @Max(value = 100, message = "o tamanho deve ser no maximo 100") int tamanho,
+            @Parameter(description = "Campo de ordenacao: id, titulo, status, prioridade, dataLimite, criadaEm", example = "id")
             @RequestParam(defaultValue = "id") String ordenarPor,
             @Parameter(description = "ASC ou DESC", example = "ASC")
             @RequestParam(defaultValue = "ASC") Sort.Direction direcao) {
 
         if (!CAMPOS_ORDENAVEIS.contains(ordenarPor)) {
             throw new ValidacaoException("ordenarPor",
-                    "não é possível ordenar por '" + ordenarPor + "'",
+                    "nao e possivel ordenar por '" + ordenarPor + "'",
                     "Valores aceitos: " + String.join(", ", CAMPOS_ORDENAVEIS.stream().sorted().toList()) + ".");
         }
         PageRequest pageable = PageRequest.of(pagina, tamanho, Sort.by(direcao, ordenarPor));
@@ -92,20 +92,20 @@ public class TarefaControllerV2 {
     @GetMapping("/{id}")
     @Operation(summary = "Busca uma tarefa pelo id")
     @ApiResponse(responseCode = "200", description = "Tarefa encontrada")
-    @ApiResponse(responseCode = "400", description = "Id não numérico ou ≤ 0",
+    @ApiResponse(responseCode = "400", description = "Id nao numerico ou ≤ 0",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "404", description = "Tarefa não existe",
+    @ApiResponse(responseCode = "404", description = "Tarefa nao existe",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     public TarefaResponseV2 buscar(@Parameter(example = "1") @PathVariable @Positive Long id) {
         return TarefaMapper.paraV2(service.buscarPorId(id));
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Cria uma tarefa", description = "Retorna 201 e o cabeçalho Location.")
+    @Operation(summary = "Cria uma tarefa", description = "Retorna 201 e o cabecalho Location.")
     @ApiResponse(responseCode = "201", description = "Criada")
-    @ApiResponse(responseCode = "400", description = "Campos inválidos, enum desconhecido, data no passado ou JSON malformado",
+    @ApiResponse(responseCode = "400", description = "Campos invalidos, enum desconhecido, data no passado ou JSON malformado",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "409", description = "Já existe tarefa em aberto com o mesmo título",
+    @ApiResponse(responseCode = "409", description = "Ja existe tarefa em aberto com o mesmo titulo",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     @ApiResponse(responseCode = "415", description = "Content-Type diferente de application/json",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
@@ -117,14 +117,14 @@ public class TarefaControllerV2 {
     }
 
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Atualiza uma tarefa (substituição completa)",
-            description = "Se 'prioridade' vier nula, a prioridade atual é mantida.")
+    @Operation(summary = "Atualiza uma tarefa (substituicao completa)",
+            description = "Se 'prioridade' vier nula, a prioridade atual e mantida.")
     @ApiResponse(responseCode = "200", description = "Atualizada")
-    @ApiResponse(responseCode = "400", description = "Campos inválidos",
+    @ApiResponse(responseCode = "400", description = "Campos invalidos",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "404", description = "Tarefa não existe",
+    @ApiResponse(responseCode = "404", description = "Tarefa nao existe",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "409", description = "Título duplicado",
+    @ApiResponse(responseCode = "409", description = "Titulo duplicado",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     public TarefaResponseV2 atualizar(@Parameter(example = "1") @PathVariable @Positive Long id,
                                       @Valid @RequestBody TarefaRequestV2 request) {
@@ -132,13 +132,13 @@ public class TarefaControllerV2 {
     }
 
     @PatchMapping(path = "/{id}/status", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Troca só o status da tarefa", description = "Ex.: marcar como CONCLUIDA sem reenviar a tarefa inteira.")
+    @Operation(summary = "Troca so o status da tarefa", description = "Ex.: marcar como CONCLUIDA sem reenviar a tarefa inteira.")
     @ApiResponse(responseCode = "200", description = "Status alterado")
     @ApiResponse(responseCode = "400", description = "Status ausente ou desconhecido",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "404", description = "Tarefa não existe",
+    @ApiResponse(responseCode = "404", description = "Tarefa nao existe",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
-    @ApiResponse(responseCode = "409", description = "Tarefa já está nesse status",
+    @ApiResponse(responseCode = "409", description = "Tarefa ja esta nesse status",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     public TarefaResponseV2 alterarStatus(@Parameter(example = "1") @PathVariable @Positive Long id,
                                           @Valid @RequestBody StatusRequestV2 request) {
@@ -147,8 +147,8 @@ public class TarefaControllerV2 {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Exclui uma tarefa")
-    @ApiResponse(responseCode = "204", description = "Excluída (sem corpo)")
-    @ApiResponse(responseCode = "404", description = "Tarefa não existe",
+    @ApiResponse(responseCode = "204", description = "Excluida (sem corpo)")
+    @ApiResponse(responseCode = "404", description = "Tarefa nao existe",
             content = @Content(schema = @Schema(implementation = ErroResposta.class)))
     public ResponseEntity<Void> excluir(@Parameter(example = "1") @PathVariable @Positive Long id) {
         service.excluir(id);

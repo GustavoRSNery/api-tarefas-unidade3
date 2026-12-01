@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Testes de ponta a ponta (HTTP → controller → service → H2) das duas versões e dos erros. */
+/** Testes de ponta a ponta (HTTP → controller → service → H2) das duas versoes e dos erros. */
 @SpringBootTest
 class TarefaApiTest {
 
@@ -124,21 +124,21 @@ class TarefaApiTest {
 
         @Test
         void listagemPaginadaComFiltroEOrdenacao() throws Exception {
-            criar("v2", "{\"titulo\":\"Ação 1\",\"prioridade\":\"ALTA\"}");
-            criar("v2", "{\"titulo\":\"Ação 2\",\"prioridade\":\"BAIXA\"}");
-            criar("v2", "{\"titulo\":\"Ação 3\",\"prioridade\":\"ALTA\"}");
+            criar("v2", "{\"titulo\":\"Acao 1\",\"prioridade\":\"ALTA\"}");
+            criar("v2", "{\"titulo\":\"Acao 2\",\"prioridade\":\"BAIXA\"}");
+            criar("v2", "{\"titulo\":\"Acao 3\",\"prioridade\":\"ALTA\"}");
 
             mvc.perform(get("/api/v2/tarefas?prioridade=ALTA&tamanho=1&ordenarPor=titulo&direcao=DESC"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.conteudo", hasSize(1)))
-                    .andExpect(jsonPath("$.conteudo[0].titulo").value("Ação 3"))
+                    .andExpect(jsonPath("$.conteudo[0].titulo").value("Acao 3"))
                     .andExpect(jsonPath("$.totalElementos").value(2))
                     .andExpect(jsonPath("$.totalPaginas").value(2));
         }
 
         @Test
         void patchDeStatus() throws Exception {
-            long id = criar("v2", "{\"titulo\":\"Ler capítulo\"}");
+            long id = criar("v2", "{\"titulo\":\"Ler capitulo\"}");
             mvc.perform(patch("/api/v2/tarefas/" + id + "/status").contentType(MediaType.APPLICATION_JSON)
                             .content("{\"status\":\"CONCLUIDA\"}"))
                     .andExpect(status().isOk())
@@ -221,7 +221,7 @@ class TarefaApiTest {
                             .content("{\"titulo\":\"PAGAR CONTAS\"}"))
                     .andExpect(status().isConflict())
                     .andExpect(jsonPath("$.mensagem", containsString("PAGAR CONTAS")));
-            // depois de concluída, o título fica livre de novo
+            // depois de concluida, o titulo fica livre de novo
             long id = repositorio.findAll().getFirst().getId();
             mvc.perform(patch("/api/v2/tarefas/" + id + "/status").contentType(MediaType.APPLICATION_JSON)
                     .content("{\"status\":\"CONCLUIDA\"}")).andExpect(status().isOk());

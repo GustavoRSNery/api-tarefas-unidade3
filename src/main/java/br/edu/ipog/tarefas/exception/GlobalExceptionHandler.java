@@ -32,19 +32,19 @@ import java.util.stream.Collectors;
 
 /**
  * Tratamento CENTRALIZADO de erros: toda falha da API (v1 e v2) sai no mesmo formato
- * {@link ErroResposta}, com código estável, mensagem clara e dica de como corrigir.
- * Nenhum stack trace ou detalhe interno é enviado ao cliente.
+ * {@link ErroResposta}, com codigo estavel, mensagem clara e dica de como corrigir.
+ * Nenhum stack trace ou detalhe interno e enviado ao cliente.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // ---------- Erros de negócio (lançados pelo service) ----------
+    // ---------- Erros de negocio (lancados pelo service) ----------
 
     @ExceptionHandler(ValidacaoException.class)
     public ResponseEntity<ErroResposta> validacaoDeNegocio(ValidacaoException ex, HttpServletRequest req) {
-        return montar(ex.getStatus(), ex.getCodigo(), "Um ou mais campos são inválidos.", ex.getDica(), req,
+        return montar(ex.getStatus(), ex.getCodigo(), "Um ou mais campos sao invalidos.", ex.getDica(), req,
                 List.of(new CampoInvalido(ex.getCampo(), ex.getMessage(), null)));
     }
 
@@ -53,7 +53,7 @@ public class GlobalExceptionHandler {
         return montar(ex.getStatus(), ex.getCodigo(), ex.getMessage(), ex.getDica(), req, null);
     }
 
-    // ---------- 400: corpo inválido ----------
+    // ---------- 400: corpo invalido ----------
 
     /** @Valid no @RequestBody: lista TODOS os campos com problema de uma vez. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -61,25 +61,25 @@ public class GlobalExceptionHandler {
         List<CampoInvalido> campos = ex.getBindingResult().getFieldErrors().stream()
                 .map(e -> new CampoInvalido(e.getField(), e.getDefaultMessage(), e.getRejectedValue()))
                 .toList();
-        return montar(HttpStatus.BAD_REQUEST, "VALIDACAO", "Um ou mais campos são inválidos.",
+        return montar(HttpStatus.BAD_REQUEST, "VALIDACAO", "Um ou mais campos sao invalidos.",
                 "Corrija os campos listados em 'campos' e reenvie.", req, campos);
     }
 
-    /** Restrições em @PathVariable / @RequestParam (ex.: id ≤ 0, tamanho > 100). */
+    /** Restricoes em @PathVariable / @RequestParam (ex.: id ≤ 0, tamanho > 100). */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ErroResposta> parametroInvalido(HandlerMethodValidationException ex, HttpServletRequest req) {
         List<CampoInvalido> campos = ex.getParameterValidationResults().stream()
                 .flatMap(r -> r.getResolvableErrors().stream().map(e -> new CampoInvalido(
                         r.getMethodParameter().getParameterName(), e.getDefaultMessage(), r.getArgument())))
                 .toList();
-        return montar(HttpStatus.BAD_REQUEST, "VALIDACAO", "Um ou mais parâmetros são inválidos.",
-                "Corrija os parâmetros listados em 'campos'.", req, campos);
+        return montar(HttpStatus.BAD_REQUEST, "VALIDACAO", "Um ou mais parametros sao invalidos.",
+                "Corrija os parametros listados em 'campos'.", req, campos);
     }
 
-    /** JSON malformado, tipo errado, enum desconhecido ou data em formato inválido. */
+    /** JSON malformado, tipo errado, enum desconhecido ou data em formato invalido. */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErroResposta> corpoIlegivel(HttpMessageNotReadableException ex, HttpServletRequest req) {
-        // a exceção do Jackson vem embrulhada; a causa mais profunda (ex.: DateTimeParseException) não tem o campo
+        // a excecao do Jackson vem embrulhada; a causa mais profunda (ex.: DateTimeParseException) nao tem o campo
         Throwable causa = ex.getCause();
         while (causa != null && !(causa instanceof MismatchedInputException) && causa.getCause() != causa) {
             causa = causa.getCause();
@@ -97,22 +97,22 @@ public class GlobalExceptionHandler {
                 dica = "Envie um valor do tipo esperado para '" + campo + "'.";
             }
             return montar(HttpStatus.BAD_REQUEST, "VALOR_INVALIDO",
-                    "Valor '" + ife.getValue() + "' inválido para o campo '" + campo + "'.", dica, req,
-                    List.of(new CampoInvalido(campo, "valor inválido", ife.getValue())));
+                    "Valor '" + ife.getValue() + "' invalido para o campo '" + campo + "'.", dica, req,
+                    List.of(new CampoInvalido(campo, "valor invalido", ife.getValue())));
         }
         if (causa instanceof MismatchedInputException mie && !mie.getPath().isEmpty()) {
             String campo = caminho(mie);
             return montar(HttpStatus.BAD_REQUEST, "VALOR_INVALIDO",
                     "Tipo de valor incorreto para o campo '" + campo + "'.",
-                    "Confira o tipo do campo na documentação (/swagger-ui.html).", req,
+                    "Confira o tipo do campo na documentacao (/swagger-ui.html).", req,
                     List.of(new CampoInvalido(campo, "tipo incorreto", null)));
         }
         return montar(HttpStatus.BAD_REQUEST, "JSON_INVALIDO",
-                "O corpo da requisição está ausente ou não é um JSON válido.",
-                "Envie um JSON bem formado, com aspas duplas e sem vírgula sobrando.", req, null);
+                "O corpo da requisicao esta ausente ou nao e um JSON valido.",
+                "Envie um JSON bem formado, com aspas duplas e sem virgula sobrando.", req, null);
     }
 
-    // ---------- 400: parâmetros de URL ----------
+    // ---------- 400: parametros de URL ----------
 
     /** Ex.: GET /api/v1/tarefas/abc ou ?status=XYZ */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -122,14 +122,14 @@ public class GlobalExceptionHandler {
                 ? "Valores aceitos: " + valoresDoEnum(tipo) + "."
                 : "Esperado um valor do tipo " + (tipo == null ? "correto" : tipo.getSimpleName()) + ".";
         return montar(HttpStatus.BAD_REQUEST, "PARAMETRO_INVALIDO",
-                "Valor '" + ex.getValue() + "' inválido para o parâmetro '" + ex.getName() + "'.", dica, req,
-                List.of(new CampoInvalido(ex.getName(), "valor inválido", ex.getValue())));
+                "Valor '" + ex.getValue() + "' invalido para o parametro '" + ex.getName() + "'.", dica, req,
+                List.of(new CampoInvalido(ex.getName(), "valor invalido", ex.getValue())));
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ErroResposta> parametroAusente(MissingServletRequestParameterException ex, HttpServletRequest req) {
         return montar(HttpStatus.BAD_REQUEST, "PARAMETRO_AUSENTE",
-                "O parâmetro obrigatório '" + ex.getParameterName() + "' não foi enviado.",
+                "O parametro obrigatorio '" + ex.getParameterName() + "' nao foi enviado.",
                 "Inclua '" + ex.getParameterName() + "' na query string.", req, null);
     }
 
@@ -138,7 +138,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErroResposta> rotaInexistente(NoResourceFoundException ex, HttpServletRequest req) {
         return montar(HttpStatus.NOT_FOUND, "ROTA_NAO_ENCONTRADA",
-                "O caminho '" + req.getRequestURI() + "' não existe nesta API.",
+                "O caminho '" + req.getRequestURI() + "' nao existe nesta API.",
                 "Use /api/v1/tarefas ou /api/v2/tarefas. Lista completa em /swagger-ui.html.", req, null);
     }
 
@@ -147,8 +147,8 @@ public class GlobalExceptionHandler {
         String permitidos = ex.getSupportedHttpMethods() == null ? "" :
                 ex.getSupportedHttpMethods().stream().map(Object::toString).collect(Collectors.joining(", "));
         ResponseEntity<ErroResposta> base = montar(HttpStatus.METHOD_NOT_ALLOWED, "METODO_NAO_PERMITIDO",
-                "O método " + ex.getMethod() + " não é aceito em '" + req.getRequestURI() + "'.",
-                "Métodos aceitos neste caminho: " + permitidos + ".", req, null);
+                "O metodo " + ex.getMethod() + " nao e aceito em '" + req.getRequestURI() + "'.",
+                "Metodos aceitos neste caminho: " + permitidos + ".", req, null);
         return ResponseEntity.status(base.getStatusCode())
                 .header(HttpHeaders.ALLOW, permitidos)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -158,13 +158,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ErroResposta> tipoDeMidia(HttpMediaTypeNotSupportedException ex, HttpServletRequest req) {
         return montar(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "TIPO_DE_MIDIA_NAO_SUPORTADO",
-                "Content-Type '" + ex.getContentType() + "' não é suportado.",
-                "Envie o cabeçalho Content-Type: application/json.", req, null);
+                "Content-Type '" + ex.getContentType() + "' nao e suportado.",
+                "Envie o cabecalho Content-Type: application/json.", req, null);
     }
 
-    // ---------- 500: rede de segurança ----------
+    // ---------- 500: rede de seguranca ----------
 
-    /** Qualquer erro não previsto: registra no log com um id e devolve só o id ao cliente. */
+    /** Qualquer erro nao previsto: registra no log com um id e devolve so o id ao cliente. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErroResposta> inesperado(Exception ex, HttpServletRequest req) {
         String rastreio = UUID.randomUUID().toString().substring(0, 8);
@@ -172,12 +172,12 @@ public class GlobalExceptionHandler {
         ErroResposta corpo = new ErroResposta(OffsetDateTime.now(), 500,
                 HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(), "ERRO_INTERNO",
                 "Ocorreu um erro inesperado no servidor.",
-                "Tente novamente. Se persistir, informe o código de rastreio ao suporte.",
+                "Tente novamente. Se persistir, informe o codigo de rastreio ao suporte.",
                 req.getRequestURI(), null, rastreio);
         return ResponseEntity.internalServerError().contentType(MediaType.APPLICATION_JSON).body(corpo);
     }
 
-    // ---------- utilitários ----------
+    // ---------- utilitarios ----------
 
     private ResponseEntity<ErroResposta> montar(HttpStatus status, String codigo, String mensagem, String dica,
                                                 HttpServletRequest req, List<CampoInvalido> campos) {

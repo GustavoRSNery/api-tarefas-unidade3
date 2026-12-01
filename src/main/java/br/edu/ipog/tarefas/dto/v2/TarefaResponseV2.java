@@ -11,11 +11,11 @@ import java.time.LocalDateTime;
 public record TarefaResponseV2(
         @Schema(example = "1") Long id,
         @Schema(example = "Entregar trabalho da unidade 3") String titulo,
-        @Schema(example = "Versionamento, exceções e Swagger") String descricao,
+        @Schema(example = "Versionamento, excecoes e Swagger") String descricao,
         @Schema(example = "EM_ANDAMENTO") StatusTarefa status,
         @Schema(example = "ALTA") Prioridade prioridade,
         @Schema(example = "2026-12-15") LocalDate dataLimite,
-        @Schema(description = "Prazo vencido e tarefa não concluída", example = "false") boolean atrasada,
+        @Schema(description = "Prazo vencido e tarefa nao concluida", example = "false") boolean atrasada,
         LocalDateTime criadaEm,
         LocalDateTime atualizadaEm) {
 }

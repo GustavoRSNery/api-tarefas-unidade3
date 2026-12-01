@@ -8,11 +8,11 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Estratégia de versionamento: VERSÃO NA URL (/api/v1, /api/v2).
+ * Estrategia de versionamento: VERSAO NA URL (/api/v1, /api/v2).
  *
  * <ul>
- *   <li>Toda resposta de /api/** leva o cabeçalho {@code API-Version} com a versão atendida.</li>
- *   <li>O caminho antigo sem versão (/api/tarefas, das unidades 1 e 2) continua funcionando
+ *   <li>Toda resposta de /api/** leva o cabecalho {@code API-Version} com a versao atendida.</li>
+ *   <li>O caminho antigo sem versao (/api/tarefas, das unidades 1 e 2) continua funcionando
  *       como v1, mas responde com {@code Deprecation: true} e {@code Link} para o sucessor,
  *       avisando o cliente que deve migrar — sem quebrar quem ainda usa.</li>
  * </ul>
