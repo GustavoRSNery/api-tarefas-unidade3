@@ -10,7 +10,7 @@
     },
     "servers": [
         {
-            "url": "http://127.0.0.1:8093",
+            "url": "http://127.0.0.1:8097",
             "description": "Generated server url"
         }
     ],
@@ -44,6 +44,18 @@
                 "responses": {
                     "200": {
                         "description": "Tarefa encontrada",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -54,30 +66,190 @@
                     },
                     "400": {
                         "description": "Id nao numerico ou \u00e2\u2030\u00a4 0",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Campos invalidos": {
+                                        "summary": "Campos invalidos",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "VALIDACAO",
+                                            "mensagem": "Um ou mais campos sao invalidos.",
+                                            "dica": "Corrija os campos listados em 'campos' e reenvie.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "titulo",
+                                                    "mensagem": "o titulo e obrigatorio",
+                                                    "valorRejeitado": ""
+                                                },
+                                                {
+                                                    "campo": "descricao",
+                                                    "mensagem": "a descricao deve ter no maximo 500 caracteres",
+                                                    "valorRejeitado": "xxxx..."
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Valor de enum desconhecido": {
+                                        "summary": "Valor de enum desconhecido",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "VALOR_INVALIDO",
+                                            "mensagem": "Valor 'URGENTE' invalido para o campo 'prioridade'.",
+                                            "dica": "Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "prioridade",
+                                                    "mensagem": "valor invalido",
+                                                    "valorRejeitado": "URGENTE"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Data em formato errado": {
+                                        "summary": "Data em formato errado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "VALOR_INVALIDO",
+                                            "mensagem": "Valor '15/12/2026' invalido para o campo 'dataLimite'.",
+                                            "dica": "Use o formato yyyy-MM-dd, por exemplo 2026-12-15.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "dataLimite",
+                                                    "mensagem": "valor invalido",
+                                                    "valorRejeitado": "15/12/2026"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "JSON malformado": {
+                                        "summary": "JSON malformado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "JSON_INVALIDO",
+                                            "mensagem": "O corpo da requisicao esta ausente ou nao e um JSON valido.",
+                                            "dica": "Envie um JSON bem formado, com aspas duplas e sem virgula sobrando.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    },
+                                    "Parametro de URL invalido": {
+                                        "summary": "Parametro de URL invalido",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "PARAMETRO_INVALIDO",
+                                            "mensagem": "Valor 'abc' invalido para o parametro 'id'.",
+                                            "dica": "Esperado um valor do tipo Long.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "id",
+                                                    "mensagem": "valor invalido",
+                                                    "valorRejeitado": "abc"
+                                                }
+                                            ]
+                                        }
+                                    }
                                 }
                             }
                         }
                     },
                     "404": {
                         "description": "Tarefa nao existe",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Tarefa inexistente": {
+                                        "summary": "Tarefa inexistente",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 404,
+                                            "erro": "Not Found",
+                                            "codigo": "RECURSO_NAO_ENCONTRADO",
+                                            "mensagem": "Tarefa com id 999 nao foi encontrada.",
+                                            "dica": "Confira o id. Use GET na colecao para ver os ids existentes.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    }
                                 }
                             }
                         }
                     },
                     "500": {
                         "description": "Erro inesperado no servidor",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Erro inesperado": {
+                                        "summary": "Erro inesperado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "codigo": "ERRO_INTERNO",
+                                            "erro": "Internal Server Error",
+                                            "mensagem": "Ocorreu um erro inesperado no servidor.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "rastreio": "3f2a9c1e",
+                                            "status": 500,
+                                            "dica": "Tente novamente. Se persistir, informe o codigo de rastreio ao suporte."
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -117,6 +289,18 @@
                 "responses": {
                     "200": {
                         "description": "Atualizada",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -127,40 +311,238 @@
                     },
                     "400": {
                         "description": "Campos invalidos",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Campos invalidos": {
+                                        "summary": "Campos invalidos",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "VALIDACAO",
+                                            "mensagem": "Um ou mais campos sao invalidos.",
+                                            "dica": "Corrija os campos listados em 'campos' e reenvie.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "titulo",
+                                                    "mensagem": "o titulo e obrigatorio",
+                                                    "valorRejeitado": ""
+                                                },
+                                                {
+                                                    "campo": "descricao",
+                                                    "mensagem": "a descricao deve ter no maximo 500 caracteres",
+                                                    "valorRejeitado": "xxxx..."
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Valor de enum desconhecido": {
+                                        "summary": "Valor de enum desconhecido",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "VALOR_INVALIDO",
+                                            "mensagem": "Valor 'URGENTE' invalido para o campo 'prioridade'.",
+                                            "dica": "Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "prioridade",
+                                                    "mensagem": "valor invalido",
+                                                    "valorRejeitado": "URGENTE"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Data em formato errado": {
+                                        "summary": "Data em formato errado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "VALOR_INVALIDO",
+                                            "mensagem": "Valor '15/12/2026' invalido para o campo 'dataLimite'.",
+                                            "dica": "Use o formato yyyy-MM-dd, por exemplo 2026-12-15.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "dataLimite",
+                                                    "mensagem": "valor invalido",
+                                                    "valorRejeitado": "15/12/2026"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "JSON malformado": {
+                                        "summary": "JSON malformado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "JSON_INVALIDO",
+                                            "mensagem": "O corpo da requisicao esta ausente ou nao e um JSON valido.",
+                                            "dica": "Envie um JSON bem formado, com aspas duplas e sem virgula sobrando.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    },
+                                    "Parametro de URL invalido": {
+                                        "summary": "Parametro de URL invalido",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "PARAMETRO_INVALIDO",
+                                            "mensagem": "Valor 'abc' invalido para o parametro 'id'.",
+                                            "dica": "Esperado um valor do tipo Long.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "id",
+                                                    "mensagem": "valor invalido",
+                                                    "valorRejeitado": "abc"
+                                                }
+                                            ]
+                                        }
+                                    }
                                 }
                             }
                         }
                     },
                     "404": {
                         "description": "Tarefa nao existe",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Tarefa inexistente": {
+                                        "summary": "Tarefa inexistente",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 404,
+                                            "erro": "Not Found",
+                                            "codigo": "RECURSO_NAO_ENCONTRADO",
+                                            "mensagem": "Tarefa com id 999 nao foi encontrada.",
+                                            "dica": "Confira o id. Use GET na colecao para ver os ids existentes.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    }
                                 }
                             }
                         }
                     },
                     "409": {
                         "description": "Titulo duplicado",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Titulo duplicado": {
+                                        "summary": "Titulo duplicado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 409,
+                                            "erro": "Conflict",
+                                            "codigo": "CONFLITO",
+                                            "mensagem": "Ja existe uma tarefa em aberto com o titulo 'Pagar contas'.",
+                                            "dica": "Use outro titulo, ou conclua/exclua a tarefa existente antes.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    },
+                                    "Status repetido (PATCH)": {
+                                        "summary": "Status repetido (PATCH)",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 409,
+                                            "erro": "Conflict",
+                                            "codigo": "CONFLITO",
+                                            "mensagem": "A tarefa 1 ja esta com o status CONCLUIDA.",
+                                            "dica": "Envie um status diferente do atual.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    }
                                 }
                             }
                         }
                     },
                     "500": {
                         "description": "Erro inesperado no servidor",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Erro inesperado": {
+                                        "summary": "Erro inesperado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "codigo": "ERRO_INTERNO",
+                                            "erro": "Internal Server Error",
+                                            "mensagem": "Ocorreu um erro inesperado no servidor.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "rastreio": "3f2a9c1e",
+                                            "status": 500,
+                                            "dica": "Tente novamente. Se persistir, informe o codigo de rastreio ao suporte."
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -188,24 +570,89 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "Excluida (sem corpo)"
+                        "description": "Excluida (sem corpo)",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "Tarefa nao existe",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Tarefa inexistente": {
+                                        "summary": "Tarefa inexistente",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 404,
+                                            "erro": "Not Found",
+                                            "codigo": "RECURSO_NAO_ENCONTRADO",
+                                            "mensagem": "Tarefa com id 999 nao foi encontrada.",
+                                            "dica": "Confira o id. Use GET na colecao para ver os ids existentes.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    }
                                 }
                             }
                         }
                     },
                     "500": {
                         "description": "Erro inesperado no servidor",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Erro inesperado": {
+                                        "summary": "Erro inesperado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "codigo": "ERRO_INTERNO",
+                                            "erro": "Internal Server Error",
+                                            "mensagem": "Ocorreu um erro inesperado no servidor.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "rastreio": "3f2a9c1e",
+                                            "status": 500,
+                                            "dica": "Tente novamente. Se persistir, informe o codigo de rastreio ao suporte."
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -224,6 +671,18 @@
                 "responses": {
                     "200": {
                         "description": "Lista (pode ser vazia)",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -237,10 +696,37 @@
                     },
                     "500": {
                         "description": "Erro inesperado no servidor",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Erro inesperado": {
+                                        "summary": "Erro inesperado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "codigo": "ERRO_INTERNO",
+                                            "erro": "Internal Server Error",
+                                            "mensagem": "Ocorreu um erro inesperado no servidor.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "rastreio": "3f2a9c1e",
+                                            "status": 500,
+                                            "dica": "Tente novamente. Se persistir, informe o codigo de rastreio ao suporte."
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -267,6 +753,25 @@
                 "responses": {
                     "201": {
                         "description": "Criada",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            },
+                            "Location": {
+                                "description": "URL da tarefa criada",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "http://localhost:8080/api/v2/tarefas/1"
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -277,40 +782,238 @@
                     },
                     "400": {
                         "description": "Campos invalidos ou JSON malformado",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Campos invalidos": {
+                                        "summary": "Campos invalidos",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "VALIDACAO",
+                                            "mensagem": "Um ou mais campos sao invalidos.",
+                                            "dica": "Corrija os campos listados em 'campos' e reenvie.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "titulo",
+                                                    "mensagem": "o titulo e obrigatorio",
+                                                    "valorRejeitado": ""
+                                                },
+                                                {
+                                                    "campo": "descricao",
+                                                    "mensagem": "a descricao deve ter no maximo 500 caracteres",
+                                                    "valorRejeitado": "xxxx..."
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Valor de enum desconhecido": {
+                                        "summary": "Valor de enum desconhecido",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "VALOR_INVALIDO",
+                                            "mensagem": "Valor 'URGENTE' invalido para o campo 'prioridade'.",
+                                            "dica": "Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "prioridade",
+                                                    "mensagem": "valor invalido",
+                                                    "valorRejeitado": "URGENTE"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Data em formato errado": {
+                                        "summary": "Data em formato errado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "VALOR_INVALIDO",
+                                            "mensagem": "Valor '15/12/2026' invalido para o campo 'dataLimite'.",
+                                            "dica": "Use o formato yyyy-MM-dd, por exemplo 2026-12-15.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "dataLimite",
+                                                    "mensagem": "valor invalido",
+                                                    "valorRejeitado": "15/12/2026"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "JSON malformado": {
+                                        "summary": "JSON malformado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "JSON_INVALIDO",
+                                            "mensagem": "O corpo da requisicao esta ausente ou nao e um JSON valido.",
+                                            "dica": "Envie um JSON bem formado, com aspas duplas e sem virgula sobrando.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    },
+                                    "Parametro de URL invalido": {
+                                        "summary": "Parametro de URL invalido",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 400,
+                                            "erro": "Bad Request",
+                                            "codigo": "PARAMETRO_INVALIDO",
+                                            "mensagem": "Valor 'abc' invalido para o parametro 'id'.",
+                                            "dica": "Esperado um valor do tipo Long.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "campos": [
+                                                {
+                                                    "campo": "id",
+                                                    "mensagem": "valor invalido",
+                                                    "valorRejeitado": "abc"
+                                                }
+                                            ]
+                                        }
+                                    }
                                 }
                             }
                         }
                     },
                     "409": {
                         "description": "Ja existe tarefa em aberto com o mesmo titulo",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Titulo duplicado": {
+                                        "summary": "Titulo duplicado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 409,
+                                            "erro": "Conflict",
+                                            "codigo": "CONFLITO",
+                                            "mensagem": "Ja existe uma tarefa em aberto com o titulo 'Pagar contas'.",
+                                            "dica": "Use outro titulo, ou conclua/exclua a tarefa existente antes.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    },
+                                    "Status repetido (PATCH)": {
+                                        "summary": "Status repetido (PATCH)",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 409,
+                                            "erro": "Conflict",
+                                            "codigo": "CONFLITO",
+                                            "mensagem": "A tarefa 1 ja esta com o status CONCLUIDA.",
+                                            "dica": "Envie um status diferente do atual.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    }
                                 }
                             }
                         }
                     },
                     "415": {
                         "description": "Content-Type diferente de application/json",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Content-Type errado": {
+                                        "summary": "Content-Type errado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "status": 415,
+                                            "erro": "Unsupported Media Type",
+                                            "codigo": "TIPO_DE_MIDIA_NAO_SUPORTADO",
+                                            "mensagem": "Content-Type 'text/plain;charset=UTF-8' nao e suportado.",
+                                            "dica": "Envie o cabecalho Content-Type: application/json.",
+                                            "caminho": "/api/v2/tarefas"
+                                        }
+                                    }
                                 }
                             }
                         }
                     },
                     "500": {
                         "description": "Erro inesperado no servidor",
+                        "headers": {
+                            "API-Version": {
+                                "description": "Versao da API que atendeu a requisicao (1 ou 2)",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "1",
+                                        "2"
+                                    ]
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErroResposta"
+                                },
+                                "examples": {
+                                    "Erro inesperado": {
+                                        "summary": "Erro inesperado",
+                                        "value": {
+                                            "timestamp": "2026-11-30T22:08:51-03:00",
+                                            "codigo": "ERRO_INTERNO",
+                                            "erro": "Internal Server Error",
+                                            "mensagem": "Ocorreu um erro inesperado no servidor.",
+                                            "caminho": "/api/v2/tarefas",
+                                            "rastreio": "3f2a9c1e",
+                                            "status": 500,
+                                            "dica": "Tente novamente. Se persistir, informe o codigo de rastreio ao suporte."
+                                        }
+                                    }
                                 }
                             }
                         }

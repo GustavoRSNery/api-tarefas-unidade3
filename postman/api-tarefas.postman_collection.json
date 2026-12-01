@@ -1,0 +1,1361 @@
+{
+  "info": {
+    "_postman_id": "33f961a5-4653-57d2-acc0-9711f0891525",
+    "name": "API de Tarefas - Unidade 3",
+    "description": "Testes de todos os endpoints (v1, v2), dos casos de erro e da documentacao OpenAPI.\nRoda no Postman (Run collection), no Postman CLI (`postman collection run`) ou no newman.\nVariavel `baseUrl` padrao: http://localhost:8080",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Sufixo unico por execucao: permite rodar a colecao varias vezes no mesmo servidor",
+          "if (!pm.collectionVariables.get(\"sufixo\")) {",
+          "  pm.collectionVariables.set(\"sufixo\", Date.now().toString(36));",
+          "}",
+          "const d = new Date(); d.setDate(d.getDate() + 1);",
+          "pm.collectionVariables.set(\"amanha\", d.toISOString().slice(0, 10));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Verificacao comum a TODA resposta de erro: o formato ErroResposta e unico na API",
+          "if (pm.response.code >= 400) {",
+          "  pm.test(\"[formato] corpo de erro padronizado\", () => {",
+          "    const e = pm.response.json();",
+          "    pm.expect(e).to.include.keys(\"timestamp\", \"status\", \"erro\", \"codigo\", \"mensagem\", \"dica\", \"caminho\");",
+          "    pm.expect(e.status).to.eql(pm.response.code);",
+          "  });",
+          "  pm.test(\"[seguranca] nao vaza stack trace\", () => pm.expect(pm.response.text()).to.not.include(\"Exception\"));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "sufixo",
+      "value": ""
+    },
+    {
+      "key": "amanha",
+      "value": ""
+    },
+    {
+      "key": "idV1",
+      "value": ""
+    },
+    {
+      "key": "idV2",
+      "value": ""
+    },
+    {
+      "key": "idDuplicada",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "v1 - CRUD basico",
+      "item": [
+        {
+          "name": "Criar tarefa (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Location aponta para a nova tarefa\", () => pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/v1/tarefas/\"));",
+                  "pm.test(\"cabecalho API-Version = 1\", () => pm.expect(pm.response.headers.get(\"API-Version\")).to.eql(\"1\"));",
+                  "const t = pm.response.json();",
+                  "pm.test(\"status padrao PENDENTE\", () => pm.expect(t.status).to.eql(\"PENDENTE\"));",
+                  "pm.test(\"contrato v1 nao expoe prioridade\", () => pm.expect(t).to.not.have.property(\"prioridade\"));",
+                  "pm.collectionVariables.set(\"idV1\", t.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Estudar Spring Boot {{sufixo}}\",\n  \"descricao\": \"Postman v1\",\n  \"dataLimite\": \"{{amanha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar tarefas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"retorna lista contendo a tarefa criada\", () => {",
+                  "  const ids = pm.response.json().map(t => t.id);",
+                  "  pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"idV1\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Buscar por id (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"id correto\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"idV1\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas/{{idV1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas",
+                "{{idV1}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Atualizar tarefa (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status atualizado\", () => pm.expect(pm.response.json().status).to.eql(\"EM_ANDAMENTO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas/{{idV1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas",
+                "{{idV1}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Estudar Spring Boot 4 {{sufixo}}\",\n  \"status\": \"EM_ANDAMENTO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Caminho antigo /api/tarefas (depreciado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Deprecation: true\", () => pm.expect(pm.response.headers.get(\"Deprecation\")).to.eql(\"true\"));",
+                  "pm.test(\"Link aponta para a v1\", () => pm.expect(pm.response.headers.get(\"Link\")).to.include(\"/api/v1/tarefas\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tarefas"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Excluir tarefa (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas/{{idV1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas",
+                "{{idV1}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Buscar tarefa excluida (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"codigo RECURSO_NAO_ENCONTRADO\", () => pm.expect(pm.response.json().codigo).to.eql(\"RECURSO_NAO_ENCONTRADO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas/{{idV1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas",
+                "{{idV1}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "v2 - prioridade, paginacao e status",
+      "item": [
+        {
+          "name": "Criar tarefa com prioridade (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"cabecalho API-Version = 2\", () => pm.expect(pm.response.headers.get(\"API-Version\")).to.eql(\"2\"));",
+                  "const t = pm.response.json();",
+                  "pm.test(\"prioridade ALTA\", () => pm.expect(t.prioridade).to.eql(\"ALTA\"));",
+                  "pm.test(\"atrasada = false\", () => pm.expect(t.atrasada).to.eql(false));",
+                  "pm.collectionVariables.set(\"idV2\", t.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Entregar unidade 3 {{sufixo}}\",\n  \"descricao\": \"Postman v2\",\n  \"prioridade\": \"ALTA\",\n  \"dataLimite\": \"{{amanha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar paginado com filtro (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"envelope de paginacao\", () => {",
+                  "  pm.expect(p).to.have.all.keys(\"conteudo\", \"pagina\", \"tamanho\", \"totalElementos\", \"totalPaginas\", \"ultima\");",
+                  "  pm.expect(p.tamanho).to.eql(5);",
+                  "});",
+                  "pm.test(\"filtro aplicado: so prioridade ALTA\", () => p.conteudo.forEach(t => pm.expect(t.prioridade).to.eql(\"ALTA\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas?prioridade=ALTA&pagina=0&tamanho=5&ordenarPor=dataLimite&direcao=ASC",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas"
+              ],
+              "query": [
+                {
+                  "key": "prioridade",
+                  "value": "ALTA"
+                },
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamanho",
+                  "value": "5"
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "dataLimite"
+                },
+                {
+                  "key": "direcao",
+                  "value": "ASC"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Buscar por id (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"tem campos da v2\", () => pm.expect(pm.response.json()).to.include.keys(\"prioridade\", \"atrasada\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas/{{idV2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas",
+                "{{idV2}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Atualizar mantendo prioridade (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"prioridade preservada quando omitida\", () => pm.expect(pm.response.json().prioridade).to.eql(\"ALTA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas/{{idV2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas",
+                "{{idV2}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Entregar unidade 3 revisada {{sufixo}}\",\n  \"status\": \"EM_ANDAMENTO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Concluir via PATCH de status (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"CONCLUIDA\", () => pm.expect(pm.response.json().status).to.eql(\"CONCLUIDA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas/{{idV2}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas",
+                "{{idV2}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONCLUIDA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH para o mesmo status (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"codigo CONFLITO\", () => pm.expect(pm.response.json().codigo).to.eql(\"CONFLITO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas/{{idV2}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas",
+                "{{idV2}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONCLUIDA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir tarefa (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas/{{idV2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas",
+                "{{idV2}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Erros",
+      "item": [
+        {
+          "name": "Campos invalidos (400 VALIDACAO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"codigo VALIDACAO\", () => pm.expect(pm.response.json().codigo).to.eql(\"VALIDACAO\"));",
+                  "",
+                  "pm.test(\"lista os campos com problema\", () => {",
+                  "  const campos = pm.response.json().campos.map(c => c.campo);",
+                  "  pm.expect(campos).to.include(\"titulo\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"\",\n  \"descricao\": \"ok\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Enum desconhecido (400 VALOR_INVALIDO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"codigo VALOR_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"VALOR_INVALIDO\"));",
+                  "",
+                  "pm.test(\"dica lista os valores aceitos\", () => pm.expect(pm.response.json().dica).to.include(\"BAIXA, MEDIA, ALTA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Teste enum\",\n  \"prioridade\": \"URGENTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Data em formato errado (400 VALOR_INVALIDO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"codigo VALOR_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"VALOR_INVALIDO\"));",
+                  "",
+                  "pm.test(\"dica explica o formato\", () => pm.expect(pm.response.json().dica).to.include(\"yyyy-MM-dd\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Teste data\",\n  \"dataLimite\": \"15/12/2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Data no passado (400 VALIDACAO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"codigo VALIDACAO\", () => pm.expect(pm.response.json().codigo).to.eql(\"VALIDACAO\"));",
+                  "",
+                  "pm.test(\"aponta o campo dataLimite\", () => pm.expect(pm.response.json().campos[0].campo).to.eql(\"dataLimite\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Teste passado\",\n  \"dataLimite\": \"2020-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "JSON malformado (400 JSON_INVALIDO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"codigo JSON_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"JSON_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titulo\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Preparar titulo duplicado (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idDuplicada\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titulo\": \"Duplicada {{sufixo}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Titulo duplicado em aberto (409 CONFLITO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"codigo CONFLITO\", () => pm.expect(pm.response.json().codigo).to.eql(\"CONFLITO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titulo\": \"DUPLICADA {{sufixo}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Limpar titulo duplicado (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas/{{idDuplicada}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas",
+                "{{idDuplicada}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Id nao numerico (400 PARAMETRO_INVALIDO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"codigo PARAMETRO_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"PARAMETRO_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas",
+                "abc"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Id negativo (400 VALIDACAO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"codigo VALIDACAO\", () => pm.expect(pm.response.json().codigo).to.eql(\"VALIDACAO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas/-5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas",
+                "-5"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Id inexistente (404 RECURSO_NAO_ENCONTRADO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"codigo RECURSO_NAO_ENCONTRADO\", () => pm.expect(pm.response.json().codigo).to.eql(\"RECURSO_NAO_ENCONTRADO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas",
+                "999999"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Tamanho de pagina > 100 (400 VALIDACAO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"codigo VALIDACAO\", () => pm.expect(pm.response.json().codigo).to.eql(\"VALIDACAO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas?tamanho=500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas"
+              ],
+              "query": [
+                {
+                  "key": "tamanho",
+                  "value": "500"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Ordenar por campo inexistente (400 VALIDACAO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"codigo VALIDACAO\", () => pm.expect(pm.response.json().codigo).to.eql(\"VALIDACAO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/tarefas?ordenarPor=senha",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "tarefas"
+              ],
+              "query": [
+                {
+                  "key": "ordenarPor",
+                  "value": "senha"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Metodo nao permitido (405)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"codigo METODO_NAO_PERMITIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"METODO_NAO_PERMITIDO\"));",
+                  "",
+                  "pm.test(\"cabecalho Allow presente\", () => pm.expect(pm.response.headers.has(\"Allow\")).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Content-Type nao suportado (415)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 415\", () => pm.response.to.have.status(415));",
+                  "pm.test(\"codigo TIPO_DE_MIDIA_NAO_SUPORTADO\", () => pm.expect(pm.response.json().codigo).to.eql(\"TIPO_DE_MIDIA_NAO_SUPORTADO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tarefas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "oi",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rota inexistente (404 ROTA_NAO_ENCONTRADA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"codigo ROTA_NAO_ENCONTRADA\", () => pm.expect(pm.response.json().codigo).to.eql(\"ROTA_NAO_ENCONTRADA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v3/tarefas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v3",
+                "tarefas"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documentacao",
+      "item": [
+        {
+          "name": "OpenAPI v1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"so contem rotas v1\", () => {",
+                  "  const paths = Object.keys(pm.response.json().paths);",
+                  "  pm.expect(paths).to.include(\"/api/v1/tarefas\");",
+                  "  paths.forEach(p => pm.expect(p).to.match(/^\\/api\\/v1\\//));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v3/api-docs/v1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v3",
+                "api-docs",
+                "v1"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "OpenAPI v2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"documenta o PATCH de status e o ErroResposta\", () => {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.paths[\"/api/v2/tarefas/{id}/status\"]).to.have.property(\"patch\");",
+                  "  pm.expect(d.components.schemas).to.have.property(\"ErroResposta\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v3/api-docs/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v3",
+                "api-docs",
+                "v2"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -14,7 +14,6 @@ Esta etapa acrescenta ao CRUD das unidades anteriores:
 
 ```bash
 ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
-./mvnw test                     # 23 testes automatizados (todas as rotas, sucesso e falha)
 ```
 
 | O quê | Endereço |
@@ -22,19 +21,45 @@ Esta etapa acrescenta ao CRUD das unidades anteriores:
 | API v1 | `http://localhost:8080/api/v1/tarefas` |
 | API v2 | `http://localhost:8080/api/v2/tarefas` |
 | **Swagger UI** (documentação interativa, seletor v1/v2) | `http://localhost:8080/swagger-ui.html` |
-| OpenAPI em JSON | `http://localhost:8080/v3/api-docs/v1` e `/v3/api-docs/v2` |
+| OpenAPI em JSON / YAML | `/v3/api-docs/v1`, `/v3/api-docs/v2` · `/v3/api-docs.yaml/v1`, `/v3/api-docs.yaml/v2` |
 
 O banco é H2 em memória: os dados são recriados a cada execução.
-Cópias estáticas da especificação estão em [`docs/openapi/`](docs/openapi/).
+
+**Documentação completa:** [`docs/API.md`](docs/API.md) traz cada endpoint com parâmetros, validações, cabeçalhos,
+exemplo de resposta para **cada** código e `curl`. Cópias estáticas da especificação OpenAPI (JSON e YAML) ficam em [`docs/openapi/`](docs/openapi/).
+
+## Esteira de testes (com ou sem Postman)
+
+| Camada | O que roda | Precisa de |
+|---|---|---|
+| JUnit | 24 testes de ponta a ponta (`./mvnw verify`) | só Java 21 |
+| Coleção Postman | 32 requisições / 104 asserções: v1, v2, todos os erros e a documentação ([`postman/`](postman/)) | Postman CLI **ou** Node.js (newman) |
+
+```bash
+./scripts/testes.sh                 # Linux / macOS / Git Bash
+.\scripts\testes.ps1                # Windows PowerShell
+./scripts/testes.sh --sem-postman   # só JUnit  (PowerShell: -SemPostman)
+```
+
+O script roda o JUnit, sobe a API e escolhe como rodar a coleção:
+1. **Postman CLI instalado**: chama `postman login` e **você** faz login com a sua conta. O script não lê nem guarda credencial nenhuma. Depois roda `postman collection run`.
+2. **Sem o CLI, mas com Node**: roda a coleção com o **newman**, sem precisar de conta.
+3. **Sem os dois**: roda só o JUnit e avisa como instalar.
+
+Ele também informa se encontrou o **app** do Postman instalado.
+Para usar no app, basta importar `postman/api-tarefas.postman_collection.json` (ou o `docs/openapi/openapi-v2.yaml`) e clicar em *Run collection*.
+
+**No GitHub:** [`.github/workflows/testes.yml`](.github/workflows/testes.yml) roda as duas camadas em todo push e pull request: JUnit e depois newman contra a API empacotada. Os relatórios ficam como artefatos da execução.
 
 ---
 
 ## 1. Estrutura do projeto
 
 ```
-src/main/java/br/edu/ipog/tarefas
+src/main/java/tasks
 ├── ApiTarefasApplication.java
-├── config/          OpenApiConfig (Swagger, grupos v1/v2), VersionamentoConfig (cabeçalhos de versão)
+├── config/          OpenApiConfig (Swagger, grupos v1/v2), ExemplosDeErroOpenApi (exemplo por código de erro),
+│                    VersionamentoConfig (cabeçalhos de versão)
 ├── controller/
 │   ├── v1/          TarefaControllerV1  → /api/v1/tarefas  (e o caminho antigo /api/tarefas)
 │   └── v2/          TarefaControllerV2  → /api/v2/tarefas
@@ -216,14 +241,14 @@ O service só lança a exceção (`throw new RecursoNaoEncontradoException("Tare
 
 ## 6. Testes
 
-`src/test/java/.../controller/TarefaApiTest.java` traz 22 testes de ponta a ponta (HTTP → controller → service → banco H2), organizados em grupos `@Nested`:
+`src/test/java/.../controller/TarefaApiTest.java` traz 23 testes de ponta a ponta (HTTP → controller → service → banco H2), organizados em grupos `@Nested`:
 
 - **V1**: CRUD completo; PUT da v1 preserva a prioridade da v2; caminho antigo com `Deprecation`.
 - **V2**: prioridade e `atrasada`; padrão `MEDIA`; paginação, filtro e ordenação; PATCH de status e conflito.
 - **Erros**: um teste para cada linha da tabela de erros acima (400, 404, 405, 409, 415).
 - **Documentação**: `/v3/api-docs/v1` só contém a v1, `/v3/api-docs/v2` contém o PATCH e o schema `ErroResposta`, e o Swagger UI responde.
 
-Resultado: `./mvnw test` → **23 testes, 0 falhas** (22 dos endpoints + 1 de carga do contexto).
+Resultado: `./mvnw test` → **24 testes, 0 falhas** (23 dos endpoints + 1 de carga do contexto). A coleção Postman soma mais 104 asserções.
 
 ---
 
@@ -235,4 +260,4 @@ Resultado: `./mvnw test` → **23 testes, 0 falhas** (22 dos endpoints + 1 de ca
 | 2. Versionamento | `controller/v1/TarefaControllerV1`, `controller/v2/TarefaControllerV2`, `config/VersionamentoConfig` (cabeçalhos `API-Version` e `Deprecation`) |
 | 3. Erros e exceções | `exception/GlobalExceptionHandler`, `exception/ApiException` e subclasses, `dto/comum/ErroResposta` |
 | 4. Documentação com Swagger/OpenAPI | `config/OpenApiConfig`, anotações nos controladores e DTOs, `docs/openapi/*.json`, este README |
-| Testes | `TarefaApiTest` (22 testes) + `docs/evidencias-execucao.txt` (requisições reais) |
+| Testes | `TarefaApiTest` (23 testes JUnit), coleção Postman (`postman/`), esteira `scripts/testes.*` + GitHub Actions, `docs/evidencias-execucao.txt` (requisições reais) |

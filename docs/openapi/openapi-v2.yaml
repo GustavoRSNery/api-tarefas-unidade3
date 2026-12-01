@@ -1,0 +1,1259 @@
+openapi: 3.1.0
+info:
+  title: API de Tarefas Pessoais
+  description: |
+    API RESTful para criar, listar, atualizar e excluir tarefas pessoais.
+
+    **Versionamento por URL**: `/api/v1/...` (contrato original, estavel) e
+    `/api/v2/...` (prioridade, paginacao, filtros e PATCH de status).
+    O caminho antigo `/api/tarefas` ainda responde como v1, com o cabecalho `Deprecation: true`.
+
+    **Erros**: toda falha devolve o mesmo corpo `ErroResposta`
+    (status, codigo estavel, mensagem, dica de correcao, campos invalidos).
+  contact:
+    name: Gustavo Nery
+  version: 2.0.0
+servers:
+- url: http://127.0.0.1:8097
+  description: Generated server url
+tags:
+- name: Tarefas v2
+  description: "Tarefas com prioridade, paginacao, filtros e troca de status"
+paths:
+  /api/v2/tarefas/{id}:
+    get:
+      tags:
+      - Tarefas v2
+      summary: Busca uma tarefa pelo id
+      operationId: buscar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 1
+      responses:
+        "200":
+          description: Tarefa encontrada
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TarefaResponseV2"
+        "400":
+          description: Id nao numerico ou ≤ 0
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Campos invalidos:
+                  summary: Campos invalidos
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALIDACAO
+                    mensagem: Um ou mais campos sao invalidos.
+                    dica: Corrija os campos listados em 'campos' e reenvie.
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: titulo
+                      mensagem: o titulo e obrigatorio
+                      valorRejeitado: ""
+                    - campo: descricao
+                      mensagem: a descricao deve ter no maximo 500 caracteres
+                      valorRejeitado: xxxx...
+                Valor de enum desconhecido:
+                  summary: Valor de enum desconhecido
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALOR_INVALIDO
+                    mensagem: Valor 'URGENTE' invalido para o campo 'prioridade'.
+                    dica: "Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA."
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: prioridade
+                      mensagem: valor invalido
+                      valorRejeitado: URGENTE
+                Data em formato errado:
+                  summary: Data em formato errado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALOR_INVALIDO
+                    mensagem: Valor '15/12/2026' invalido para o campo 'dataLimite'.
+                    dica: "Use o formato yyyy-MM-dd, por exemplo 2026-12-15."
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: dataLimite
+                      mensagem: valor invalido
+                      valorRejeitado: 15/12/2026
+                JSON malformado:
+                  summary: JSON malformado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: JSON_INVALIDO
+                    mensagem: O corpo da requisicao esta ausente ou nao e um JSON
+                      valido.
+                    dica: "Envie um JSON bem formado, com aspas duplas e sem virgula\
+                      \ sobrando."
+                    caminho: /api/v2/tarefas
+                Parametro de URL invalido:
+                  summary: Parametro de URL invalido
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: PARAMETRO_INVALIDO
+                    mensagem: Valor 'abc' invalido para o parametro 'id'.
+                    dica: Esperado um valor do tipo Long.
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: id
+                      mensagem: valor invalido
+                      valorRejeitado: abc
+        "404":
+          description: Tarefa nao existe
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Tarefa inexistente:
+                  summary: Tarefa inexistente
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 404
+                    erro: Not Found
+                    codigo: RECURSO_NAO_ENCONTRADO
+                    mensagem: Tarefa com id 999 nao foi encontrada.
+                    dica: Confira o id. Use GET na colecao para ver os ids existentes.
+                    caminho: /api/v2/tarefas
+        "500":
+          description: Erro inesperado no servidor
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Erro inesperado:
+                  summary: Erro inesperado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    codigo: ERRO_INTERNO
+                    erro: Internal Server Error
+                    mensagem: Ocorreu um erro inesperado no servidor.
+                    caminho: /api/v2/tarefas
+                    rastreio: 3f2a9c1e
+                    status: 500
+                    dica: "Tente novamente. Se persistir, informe o codigo de rastreio\
+                      \ ao suporte."
+    put:
+      tags:
+      - Tarefas v2
+      summary: Atualiza uma tarefa (substituicao completa)
+      description: "Se 'prioridade' vier nula, a prioridade atual e mantida."
+      operationId: atualizar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TarefaRequestV2"
+        required: true
+      responses:
+        "200":
+          description: Atualizada
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TarefaResponseV2"
+        "400":
+          description: Campos invalidos
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Campos invalidos:
+                  summary: Campos invalidos
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALIDACAO
+                    mensagem: Um ou mais campos sao invalidos.
+                    dica: Corrija os campos listados em 'campos' e reenvie.
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: titulo
+                      mensagem: o titulo e obrigatorio
+                      valorRejeitado: ""
+                    - campo: descricao
+                      mensagem: a descricao deve ter no maximo 500 caracteres
+                      valorRejeitado: xxxx...
+                Valor de enum desconhecido:
+                  summary: Valor de enum desconhecido
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALOR_INVALIDO
+                    mensagem: Valor 'URGENTE' invalido para o campo 'prioridade'.
+                    dica: "Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA."
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: prioridade
+                      mensagem: valor invalido
+                      valorRejeitado: URGENTE
+                Data em formato errado:
+                  summary: Data em formato errado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALOR_INVALIDO
+                    mensagem: Valor '15/12/2026' invalido para o campo 'dataLimite'.
+                    dica: "Use o formato yyyy-MM-dd, por exemplo 2026-12-15."
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: dataLimite
+                      mensagem: valor invalido
+                      valorRejeitado: 15/12/2026
+                JSON malformado:
+                  summary: JSON malformado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: JSON_INVALIDO
+                    mensagem: O corpo da requisicao esta ausente ou nao e um JSON
+                      valido.
+                    dica: "Envie um JSON bem formado, com aspas duplas e sem virgula\
+                      \ sobrando."
+                    caminho: /api/v2/tarefas
+                Parametro de URL invalido:
+                  summary: Parametro de URL invalido
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: PARAMETRO_INVALIDO
+                    mensagem: Valor 'abc' invalido para o parametro 'id'.
+                    dica: Esperado um valor do tipo Long.
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: id
+                      mensagem: valor invalido
+                      valorRejeitado: abc
+        "404":
+          description: Tarefa nao existe
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Tarefa inexistente:
+                  summary: Tarefa inexistente
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 404
+                    erro: Not Found
+                    codigo: RECURSO_NAO_ENCONTRADO
+                    mensagem: Tarefa com id 999 nao foi encontrada.
+                    dica: Confira o id. Use GET na colecao para ver os ids existentes.
+                    caminho: /api/v2/tarefas
+        "409":
+          description: Titulo duplicado
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Titulo duplicado:
+                  summary: Titulo duplicado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 409
+                    erro: Conflict
+                    codigo: CONFLITO
+                    mensagem: Ja existe uma tarefa em aberto com o titulo 'Pagar contas'.
+                    dica: "Use outro titulo, ou conclua/exclua a tarefa existente\
+                      \ antes."
+                    caminho: /api/v2/tarefas
+                Status repetido (PATCH):
+                  summary: Status repetido (PATCH)
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 409
+                    erro: Conflict
+                    codigo: CONFLITO
+                    mensagem: A tarefa 1 ja esta com o status CONCLUIDA.
+                    dica: Envie um status diferente do atual.
+                    caminho: /api/v2/tarefas
+        "500":
+          description: Erro inesperado no servidor
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Erro inesperado:
+                  summary: Erro inesperado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    codigo: ERRO_INTERNO
+                    erro: Internal Server Error
+                    mensagem: Ocorreu um erro inesperado no servidor.
+                    caminho: /api/v2/tarefas
+                    rastreio: 3f2a9c1e
+                    status: 500
+                    dica: "Tente novamente. Se persistir, informe o codigo de rastreio\
+                      \ ao suporte."
+    delete:
+      tags:
+      - Tarefas v2
+      summary: Exclui uma tarefa
+      operationId: excluir
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 1
+      responses:
+        "204":
+          description: Excluida (sem corpo)
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+        "404":
+          description: Tarefa nao existe
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Tarefa inexistente:
+                  summary: Tarefa inexistente
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 404
+                    erro: Not Found
+                    codigo: RECURSO_NAO_ENCONTRADO
+                    mensagem: Tarefa com id 999 nao foi encontrada.
+                    dica: Confira o id. Use GET na colecao para ver os ids existentes.
+                    caminho: /api/v2/tarefas
+        "500":
+          description: Erro inesperado no servidor
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Erro inesperado:
+                  summary: Erro inesperado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    codigo: ERRO_INTERNO
+                    erro: Internal Server Error
+                    mensagem: Ocorreu um erro inesperado no servidor.
+                    caminho: /api/v2/tarefas
+                    rastreio: 3f2a9c1e
+                    status: 500
+                    dica: "Tente novamente. Se persistir, informe o codigo de rastreio\
+                      \ ao suporte."
+  /api/v2/tarefas:
+    get:
+      tags:
+      - Tarefas v2
+      summary: "Lista tarefas com paginacao, filtros e ordenacao"
+      description: "Exemplo: /api/v2/tarefas?status=PENDENTE&prioridade=ALTA&pagina=0&tamanho=5&ordenarPor=dataLimite&direcao=ASC"
+      operationId: listar
+      parameters:
+      - name: status
+        in: query
+        description: Filtra por status
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDENTE
+          - EM_ANDAMENTO
+          - CONCLUIDA
+      - name: prioridade
+        in: query
+        description: Filtra por prioridade
+        required: false
+        schema:
+          type: string
+          enum:
+          - BAIXA
+          - MEDIA
+          - ALTA
+      - name: pagina
+        in: query
+        description: Pagina (comeca em 0)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+        example: 0
+      - name: tamanho
+        in: query
+        description: Itens por pagina (1 a 100)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+          maximum: 100
+          minimum: 1
+        example: 10
+      - name: ordenarPor
+        in: query
+        description: "Campo de ordenacao: id, titulo, status, prioridade, dataLimite,\
+          \ criadaEm"
+        required: false
+        schema:
+          type: string
+          default: id
+        example: id
+      - name: direcao
+        in: query
+        description: ASC ou DESC
+        required: false
+        schema:
+          type: string
+          default: ASC
+          enum:
+          - ASC
+          - DESC
+        example: ASC
+      responses:
+        "200":
+          description: Pagina de tarefas
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginaResposta"
+        "400":
+          description: "Filtro, pagina, tamanho ou ordenacao invalidos"
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Campos invalidos:
+                  summary: Campos invalidos
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALIDACAO
+                    mensagem: Um ou mais campos sao invalidos.
+                    dica: Corrija os campos listados em 'campos' e reenvie.
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: titulo
+                      mensagem: o titulo e obrigatorio
+                      valorRejeitado: ""
+                    - campo: descricao
+                      mensagem: a descricao deve ter no maximo 500 caracteres
+                      valorRejeitado: xxxx...
+                Valor de enum desconhecido:
+                  summary: Valor de enum desconhecido
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALOR_INVALIDO
+                    mensagem: Valor 'URGENTE' invalido para o campo 'prioridade'.
+                    dica: "Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA."
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: prioridade
+                      mensagem: valor invalido
+                      valorRejeitado: URGENTE
+                Data em formato errado:
+                  summary: Data em formato errado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALOR_INVALIDO
+                    mensagem: Valor '15/12/2026' invalido para o campo 'dataLimite'.
+                    dica: "Use o formato yyyy-MM-dd, por exemplo 2026-12-15."
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: dataLimite
+                      mensagem: valor invalido
+                      valorRejeitado: 15/12/2026
+                JSON malformado:
+                  summary: JSON malformado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: JSON_INVALIDO
+                    mensagem: O corpo da requisicao esta ausente ou nao e um JSON
+                      valido.
+                    dica: "Envie um JSON bem formado, com aspas duplas e sem virgula\
+                      \ sobrando."
+                    caminho: /api/v2/tarefas
+                Parametro de URL invalido:
+                  summary: Parametro de URL invalido
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: PARAMETRO_INVALIDO
+                    mensagem: Valor 'abc' invalido para o parametro 'id'.
+                    dica: Esperado um valor do tipo Long.
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: id
+                      mensagem: valor invalido
+                      valorRejeitado: abc
+        "500":
+          description: Erro inesperado no servidor
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Erro inesperado:
+                  summary: Erro inesperado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    codigo: ERRO_INTERNO
+                    erro: Internal Server Error
+                    mensagem: Ocorreu um erro inesperado no servidor.
+                    caminho: /api/v2/tarefas
+                    rastreio: 3f2a9c1e
+                    status: 500
+                    dica: "Tente novamente. Se persistir, informe o codigo de rastreio\
+                      \ ao suporte."
+    post:
+      tags:
+      - Tarefas v2
+      summary: Cria uma tarefa
+      description: Retorna 201 e o cabecalho Location.
+      operationId: criar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TarefaRequestV2"
+        required: true
+      responses:
+        "201":
+          description: Criada
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+            Location:
+              description: URL da tarefa criada
+              schema:
+                type: string
+                example: http://localhost:8080/api/v2/tarefas/1
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TarefaResponseV2"
+        "400":
+          description: "Campos invalidos, enum desconhecido, data no passado ou JSON\
+            \ malformado"
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Campos invalidos:
+                  summary: Campos invalidos
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALIDACAO
+                    mensagem: Um ou mais campos sao invalidos.
+                    dica: Corrija os campos listados em 'campos' e reenvie.
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: titulo
+                      mensagem: o titulo e obrigatorio
+                      valorRejeitado: ""
+                    - campo: descricao
+                      mensagem: a descricao deve ter no maximo 500 caracteres
+                      valorRejeitado: xxxx...
+                Valor de enum desconhecido:
+                  summary: Valor de enum desconhecido
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALOR_INVALIDO
+                    mensagem: Valor 'URGENTE' invalido para o campo 'prioridade'.
+                    dica: "Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA."
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: prioridade
+                      mensagem: valor invalido
+                      valorRejeitado: URGENTE
+                Data em formato errado:
+                  summary: Data em formato errado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALOR_INVALIDO
+                    mensagem: Valor '15/12/2026' invalido para o campo 'dataLimite'.
+                    dica: "Use o formato yyyy-MM-dd, por exemplo 2026-12-15."
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: dataLimite
+                      mensagem: valor invalido
+                      valorRejeitado: 15/12/2026
+                JSON malformado:
+                  summary: JSON malformado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: JSON_INVALIDO
+                    mensagem: O corpo da requisicao esta ausente ou nao e um JSON
+                      valido.
+                    dica: "Envie um JSON bem formado, com aspas duplas e sem virgula\
+                      \ sobrando."
+                    caminho: /api/v2/tarefas
+                Parametro de URL invalido:
+                  summary: Parametro de URL invalido
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: PARAMETRO_INVALIDO
+                    mensagem: Valor 'abc' invalido para o parametro 'id'.
+                    dica: Esperado um valor do tipo Long.
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: id
+                      mensagem: valor invalido
+                      valorRejeitado: abc
+        "409":
+          description: Ja existe tarefa em aberto com o mesmo titulo
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Titulo duplicado:
+                  summary: Titulo duplicado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 409
+                    erro: Conflict
+                    codigo: CONFLITO
+                    mensagem: Ja existe uma tarefa em aberto com o titulo 'Pagar contas'.
+                    dica: "Use outro titulo, ou conclua/exclua a tarefa existente\
+                      \ antes."
+                    caminho: /api/v2/tarefas
+                Status repetido (PATCH):
+                  summary: Status repetido (PATCH)
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 409
+                    erro: Conflict
+                    codigo: CONFLITO
+                    mensagem: A tarefa 1 ja esta com o status CONCLUIDA.
+                    dica: Envie um status diferente do atual.
+                    caminho: /api/v2/tarefas
+        "415":
+          description: Content-Type diferente de application/json
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Content-Type errado:
+                  summary: Content-Type errado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 415
+                    erro: Unsupported Media Type
+                    codigo: TIPO_DE_MIDIA_NAO_SUPORTADO
+                    mensagem: Content-Type 'text/plain;charset=UTF-8' nao e suportado.
+                    dica: "Envie o cabecalho Content-Type: application/json."
+                    caminho: /api/v2/tarefas
+        "500":
+          description: Erro inesperado no servidor
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Erro inesperado:
+                  summary: Erro inesperado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    codigo: ERRO_INTERNO
+                    erro: Internal Server Error
+                    mensagem: Ocorreu um erro inesperado no servidor.
+                    caminho: /api/v2/tarefas
+                    rastreio: 3f2a9c1e
+                    status: 500
+                    dica: "Tente novamente. Se persistir, informe o codigo de rastreio\
+                      \ ao suporte."
+  /api/v2/tarefas/{id}/status:
+    patch:
+      tags:
+      - Tarefas v2
+      summary: Troca so o status da tarefa
+      description: "Ex.: marcar como CONCLUIDA sem reenviar a tarefa inteira."
+      operationId: alterarStatus
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusRequestV2"
+        required: true
+      responses:
+        "200":
+          description: Status alterado
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TarefaResponseV2"
+        "400":
+          description: Status ausente ou desconhecido
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Campos invalidos:
+                  summary: Campos invalidos
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALIDACAO
+                    mensagem: Um ou mais campos sao invalidos.
+                    dica: Corrija os campos listados em 'campos' e reenvie.
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: titulo
+                      mensagem: o titulo e obrigatorio
+                      valorRejeitado: ""
+                    - campo: descricao
+                      mensagem: a descricao deve ter no maximo 500 caracteres
+                      valorRejeitado: xxxx...
+                Valor de enum desconhecido:
+                  summary: Valor de enum desconhecido
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALOR_INVALIDO
+                    mensagem: Valor 'URGENTE' invalido para o campo 'prioridade'.
+                    dica: "Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA."
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: prioridade
+                      mensagem: valor invalido
+                      valorRejeitado: URGENTE
+                Data em formato errado:
+                  summary: Data em formato errado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: VALOR_INVALIDO
+                    mensagem: Valor '15/12/2026' invalido para o campo 'dataLimite'.
+                    dica: "Use o formato yyyy-MM-dd, por exemplo 2026-12-15."
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: dataLimite
+                      mensagem: valor invalido
+                      valorRejeitado: 15/12/2026
+                JSON malformado:
+                  summary: JSON malformado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: JSON_INVALIDO
+                    mensagem: O corpo da requisicao esta ausente ou nao e um JSON
+                      valido.
+                    dica: "Envie um JSON bem formado, com aspas duplas e sem virgula\
+                      \ sobrando."
+                    caminho: /api/v2/tarefas
+                Parametro de URL invalido:
+                  summary: Parametro de URL invalido
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 400
+                    erro: Bad Request
+                    codigo: PARAMETRO_INVALIDO
+                    mensagem: Valor 'abc' invalido para o parametro 'id'.
+                    dica: Esperado um valor do tipo Long.
+                    caminho: /api/v2/tarefas
+                    campos:
+                    - campo: id
+                      mensagem: valor invalido
+                      valorRejeitado: abc
+        "404":
+          description: Tarefa nao existe
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Tarefa inexistente:
+                  summary: Tarefa inexistente
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 404
+                    erro: Not Found
+                    codigo: RECURSO_NAO_ENCONTRADO
+                    mensagem: Tarefa com id 999 nao foi encontrada.
+                    dica: Confira o id. Use GET na colecao para ver os ids existentes.
+                    caminho: /api/v2/tarefas
+        "409":
+          description: Tarefa ja esta nesse status
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Titulo duplicado:
+                  summary: Titulo duplicado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 409
+                    erro: Conflict
+                    codigo: CONFLITO
+                    mensagem: Ja existe uma tarefa em aberto com o titulo 'Pagar contas'.
+                    dica: "Use outro titulo, ou conclua/exclua a tarefa existente\
+                      \ antes."
+                    caminho: /api/v2/tarefas
+                Status repetido (PATCH):
+                  summary: Status repetido (PATCH)
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    status: 409
+                    erro: Conflict
+                    codigo: CONFLITO
+                    mensagem: A tarefa 1 ja esta com o status CONCLUIDA.
+                    dica: Envie um status diferente do atual.
+                    caminho: /api/v2/tarefas
+        "500":
+          description: Erro inesperado no servidor
+          headers:
+            API-Version:
+              description: Versao da API que atendeu a requisicao (1 ou 2)
+              schema:
+                type: string
+                enum:
+                - "1"
+                - "2"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErroResposta"
+              examples:
+                Erro inesperado:
+                  summary: Erro inesperado
+                  value:
+                    timestamp: 2026-11-30T22:08:51-03:00
+                    codigo: ERRO_INTERNO
+                    erro: Internal Server Error
+                    mensagem: Ocorreu um erro inesperado no servidor.
+                    caminho: /api/v2/tarefas
+                    rastreio: 3f2a9c1e
+                    status: 500
+                    dica: "Tente novamente. Se persistir, informe o codigo de rastreio\
+                      \ ao suporte."
+components:
+  schemas:
+    TarefaRequestV2:
+      type: object
+      description: Corpo de criacao/atualizacao na v2 (acrescenta prioridade)
+      properties:
+        titulo:
+          type: string
+          example: Entregar trabalho da unidade 3
+          maxLength: 100
+          minLength: 3
+        descricao:
+          type: string
+          example: "Versionamento, excecoes e Swagger"
+          maxLength: 500
+          minLength: 0
+        status:
+          type: string
+          description: Opcional; padrao PENDENTE
+          enum:
+          - PENDENTE
+          - EM_ANDAMENTO
+          - CONCLUIDA
+          example: EM_ANDAMENTO
+        prioridade:
+          type: string
+          description: "Opcional; padrao MEDIA na criacao, mantem a atual na atualizacao"
+          enum:
+          - BAIXA
+          - MEDIA
+          - ALTA
+          example: ALTA
+        dataLimite:
+          type: string
+          format: date
+          description: Formato yyyy-MM-dd; na criacao nao pode estar no passado
+          example: 2026-12-15
+      required:
+      - titulo
+    CampoInvalido:
+      type: object
+      properties:
+        campo:
+          type: string
+          example: titulo
+        mensagem:
+          type: string
+          example: o titulo e obrigatorio
+        valorRejeitado: {}
+    ErroResposta:
+      type: object
+      description: Corpo padrao de qualquer resposta de erro
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: 2026-11-30T22:30:00-03:00
+        status:
+          type: integer
+          format: int32
+          example: 400
+        erro:
+          type: string
+          example: Bad Request
+        codigo:
+          type: string
+          description: Codigo estavel para tratamento por programa
+          example: VALIDACAO
+        mensagem:
+          type: string
+          example: Um ou mais campos sao invalidos.
+        dica:
+          type: string
+          description: Como corrigir o problema
+          example: Corrija os campos listados em 'campos' e reenvie.
+        caminho:
+          type: string
+          example: /api/v2/tarefas
+        campos:
+          type: array
+          description: Presente so em erros de validacao
+          items:
+            $ref: "#/components/schemas/CampoInvalido"
+        rastreio:
+          type: string
+          description: "Presente so em erro 500: informe este id ao suporte"
+          example: 3f2a9c1e
+    TarefaResponseV2:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        titulo:
+          type: string
+          example: Entregar trabalho da unidade 3
+        descricao:
+          type: string
+          example: "Versionamento, excecoes e Swagger"
+        status:
+          type: string
+          enum:
+          - PENDENTE
+          - EM_ANDAMENTO
+          - CONCLUIDA
+          example: EM_ANDAMENTO
+        prioridade:
+          type: string
+          enum:
+          - BAIXA
+          - MEDIA
+          - ALTA
+          example: ALTA
+        dataLimite:
+          type: string
+          format: date
+          example: 2026-12-15
+        atrasada:
+          type: boolean
+          description: Prazo vencido e tarefa nao concluida
+          example: false
+        criadaEm:
+          type: string
+          format: date-time
+        atualizadaEm:
+          type: string
+          format: date-time
+    StatusRequestV2:
+      type: object
+      description: Troca so o status da tarefa (PATCH)
+      properties:
+        status:
+          type: string
+          enum:
+          - PENDENTE
+          - EM_ANDAMENTO
+          - CONCLUIDA
+          example: CONCLUIDA
+      required:
+      - status
+    PaginaResposta:
+      type: object
+      properties:
+        conteudo:
+          type: array
+          items:
+            $ref: "#/components/schemas/TarefaResponseV2"
+        pagina:
+          type: integer
+          format: int32
+          example: 0
+        tamanho:
+          type: integer
+          format: int32
+          example: 10
+        totalElementos:
+          type: integer
+          format: int64
+          example: 42
+        totalPaginas:
+          type: integer
+          format: int32
+          example: 5
+        ultima:
+          type: boolean
+          example: false

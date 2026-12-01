@@ -8,7 +8,7 @@
 		<version>4.2.0</version>
 		<relativePath/>
 	</parent>
-	<groupId>br.edu.ipog</groupId>
+	<groupId>tasks</groupId>
 	<artifactId>api-tarefas</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>api-tarefas</name>
