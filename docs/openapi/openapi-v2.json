@@ -1,0 +1,719 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "API de Tarefas Pessoais",
+        "description": "API RESTful para criar, listar, atualizar e excluir tarefas pessoais.\n\n**Versionamento por URL**: `/api/v1/...` (contrato original, est\u00c3\u00a1vel) e\n`/api/v2/...` (prioridade, pagina\u00c3\u00a7\u00c3\u00a3o, filtros e PATCH de status).\nO caminho antigo `/api/tarefas` ainda responde como v1, com o cabe\u00c3\u00a7alho `Deprecation: true`.\n\n**Erros**: toda falha devolve o mesmo corpo `ErroResposta`\n(status, c\u00c3\u00b3digo est\u00c3\u00a1vel, mensagem, dica de corre\u00c3\u00a7\u00c3\u00a3o, campos inv\u00c3\u00a1lidos).\n",
+        "contact": {
+            "name": "Gustavo Nery"
+        },
+        "version": "2.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8093",
+            "description": "Generated server url"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Tarefas v2",
+            "description": "Tarefas com prioridade, pagina\u00c3\u00a7\u00c3\u00a3o, filtros e troca de status"
+        }
+    ],
+    "paths": {
+        "/api/v2/tarefas/{id}": {
+            "get": {
+                "tags": [
+                    "Tarefas v2"
+                ],
+                "summary": "Busca uma tarefa pelo id",
+                "operationId": "buscar",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "exclusiveMinimum": 0
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Tarefa encontrada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TarefaResponseV2"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Id n\u00c3\u00a3o num\u00c3\u00a9rico ou \u00e2\u2030\u00a4 0",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Tarefa n\u00c3\u00a3o existe",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro inesperado no servidor",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Tarefas v2"
+                ],
+                "summary": "Atualiza uma tarefa (substitui\u00c3\u00a7\u00c3\u00a3o completa)",
+                "description": "Se 'prioridade' vier nula, a prioridade atual \u00c3\u00a9 mantida.",
+                "operationId": "atualizar",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "exclusiveMinimum": 0
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TarefaRequestV2"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Atualizada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TarefaResponseV2"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Campos inv\u00c3\u00a1lidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Tarefa n\u00c3\u00a3o existe",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "T\u00c3\u00adtulo duplicado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro inesperado no servidor",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Tarefas v2"
+                ],
+                "summary": "Exclui uma tarefa",
+                "operationId": "excluir",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "exclusiveMinimum": 0
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Exclu\u00c3\u00adda (sem corpo)"
+                    },
+                    "404": {
+                        "description": "Tarefa n\u00c3\u00a3o existe",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro inesperado no servidor",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v2/tarefas": {
+            "get": {
+                "tags": [
+                    "Tarefas v2"
+                ],
+                "summary": "Lista tarefas com pagina\u00c3\u00a7\u00c3\u00a3o, filtros e ordena\u00c3\u00a7\u00c3\u00a3o",
+                "description": "Exemplo: /api/v2/tarefas?status=PENDENTE&prioridade=ALTA&pagina=0&tamanho=5&ordenarPor=dataLimite&direcao=ASC",
+                "operationId": "listar",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filtra por status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "PENDENTE",
+                                "EM_ANDAMENTO",
+                                "CONCLUIDA"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "prioridade",
+                        "in": "query",
+                        "description": "Filtra por prioridade",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "BAIXA",
+                                "MEDIA",
+                                "ALTA"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "pagina",
+                        "in": "query",
+                        "description": "P\u00c3\u00a1gina (come\u00c3\u00a7a em 0)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0,
+                            "minimum": 0
+                        },
+                        "example": 0
+                    },
+                    {
+                        "name": "tamanho",
+                        "in": "query",
+                        "description": "Itens por p\u00c3\u00a1gina (1 a 100)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 10,
+                            "maximum": 100,
+                            "minimum": 1
+                        },
+                        "example": 10
+                    },
+                    {
+                        "name": "ordenarPor",
+                        "in": "query",
+                        "description": "Campo de ordena\u00c3\u00a7\u00c3\u00a3o: id, titulo, status, prioridade, dataLimite, criadaEm",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "id"
+                        },
+                        "example": "id"
+                    },
+                    {
+                        "name": "direcao",
+                        "in": "query",
+                        "description": "ASC ou DESC",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "ASC",
+                            "enum": [
+                                "ASC",
+                                "DESC"
+                            ]
+                        },
+                        "example": "ASC"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "P\u00c3\u00a1gina de tarefas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginaResposta"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Filtro, p\u00c3\u00a1gina, tamanho ou ordena\u00c3\u00a7\u00c3\u00a3o inv\u00c3\u00a1lidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro inesperado no servidor",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Tarefas v2"
+                ],
+                "summary": "Cria uma tarefa",
+                "description": "Retorna 201 e o cabe\u00c3\u00a7alho Location.",
+                "operationId": "criar",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TarefaRequestV2"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TarefaResponseV2"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Campos inv\u00c3\u00a1lidos, enum desconhecido, data no passado ou JSON malformado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "J\u00c3\u00a1 existe tarefa em aberto com o mesmo t\u00c3\u00adtulo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Content-Type diferente de application/json",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro inesperado no servidor",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v2/tarefas/{id}/status": {
+            "patch": {
+                "tags": [
+                    "Tarefas v2"
+                ],
+                "summary": "Troca s\u00c3\u00b3 o status da tarefa",
+                "description": "Ex.: marcar como CONCLUIDA sem reenviar a tarefa inteira.",
+                "operationId": "alterarStatus",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "exclusiveMinimum": 0
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StatusRequestV2"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status alterado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TarefaResponseV2"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Status ausente ou desconhecido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Tarefa n\u00c3\u00a3o existe",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Tarefa j\u00c3\u00a1 est\u00c3\u00a1 nesse status",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Erro inesperado no servidor",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroResposta"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "TarefaRequestV2": {
+                "type": "object",
+                "description": "Corpo de cria\u00c3\u00a7\u00c3\u00a3o/atualiza\u00c3\u00a7\u00c3\u00a3o na v2 (acrescenta prioridade)",
+                "properties": {
+                    "titulo": {
+                        "type": "string",
+                        "example": "Entregar trabalho da unidade 3",
+                        "maxLength": 100,
+                        "minLength": 3
+                    },
+                    "descricao": {
+                        "type": "string",
+                        "example": "Versionamento, exce\u00c3\u00a7\u00c3\u00b5es e Swagger",
+                        "maxLength": 500,
+                        "minLength": 0
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Opcional; padr\u00c3\u00a3o PENDENTE",
+                        "enum": [
+                            "PENDENTE",
+                            "EM_ANDAMENTO",
+                            "CONCLUIDA"
+                        ],
+                        "example": "EM_ANDAMENTO"
+                    },
+                    "prioridade": {
+                        "type": "string",
+                        "description": "Opcional; padr\u00c3\u00a3o MEDIA na cria\u00c3\u00a7\u00c3\u00a3o, mant\u00c3\u00a9m a atual na atualiza\u00c3\u00a7\u00c3\u00a3o",
+                        "enum": [
+                            "BAIXA",
+                            "MEDIA",
+                            "ALTA"
+                        ],
+                        "example": "ALTA"
+                    },
+                    "dataLimite": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Formato yyyy-MM-dd; na cria\u00c3\u00a7\u00c3\u00a3o n\u00c3\u00a3o pode estar no passado",
+                        "example": "2026-12-15"
+                    }
+                },
+                "required": [
+                    "titulo"
+                ]
+            },
+            "CampoInvalido": {
+                "type": "object",
+                "properties": {
+                    "campo": {
+                        "type": "string",
+                        "example": "titulo"
+                    },
+                    "mensagem": {
+                        "type": "string",
+                        "example": "o t\u00c3\u00adtulo \u00c3\u00a9 obrigat\u00c3\u00b3rio"
+                    },
+                    "valorRejeitado": {}
+                }
+            },
+            "ErroResposta": {
+                "type": "object",
+                "description": "Corpo padr\u00c3\u00a3o de qualquer resposta de erro",
+                "properties": {
+                    "timestamp": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-30T22:30:00-03:00"
+                    },
+                    "status": {
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 400
+                    },
+                    "erro": {
+                        "type": "string",
+                        "example": "Bad Request"
+                    },
+                    "codigo": {
+                        "type": "string",
+                        "description": "C\u00c3\u00b3digo est\u00c3\u00a1vel para tratamento por programa",
+                        "example": "VALIDACAO"
+                    },
+                    "mensagem": {
+                        "type": "string",
+                        "example": "Um ou mais campos s\u00c3\u00a3o inv\u00c3\u00a1lidos."
+                    },
+                    "dica": {
+                        "type": "string",
+                        "description": "Como corrigir o problema",
+                        "example": "Corrija os campos listados em 'campos' e reenvie."
+                    },
+                    "caminho": {
+                        "type": "string",
+                        "example": "/api/v2/tarefas"
+                    },
+                    "campos": {
+                        "type": "array",
+                        "description": "Presente s\u00c3\u00b3 em erros de valida\u00c3\u00a7\u00c3\u00a3o",
+                        "items": {
+                            "$ref": "#/components/schemas/CampoInvalido"
+                        }
+                    },
+                    "rastreio": {
+                        "type": "string",
+                        "description": "Presente s\u00c3\u00b3 em erro 500: informe este id ao suporte",
+                        "example": "3f2a9c1e"
+                    }
+                }
+            },
+            "TarefaResponseV2": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "example": "Entregar trabalho da unidade 3"
+                    },
+                    "descricao": {
+                        "type": "string",
+                        "example": "Versionamento, exce\u00c3\u00a7\u00c3\u00b5es e Swagger"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "PENDENTE",
+                            "EM_ANDAMENTO",
+                            "CONCLUIDA"
+                        ],
+                        "example": "EM_ANDAMENTO"
+                    },
+                    "prioridade": {
+                        "type": "string",
+                        "enum": [
+                            "BAIXA",
+                            "MEDIA",
+                            "ALTA"
+                        ],
+                        "example": "ALTA"
+                    },
+                    "dataLimite": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-15"
+                    },
+                    "atrasada": {
+                        "type": "boolean",
+                        "description": "Prazo vencido e tarefa n\u00c3\u00a3o conclu\u00c3\u00adda",
+                        "example": false
+                    },
+                    "criadaEm": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "atualizadaEm": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "StatusRequestV2": {
+                "type": "object",
+                "description": "Troca s\u00c3\u00b3 o status da tarefa (PATCH)",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "PENDENTE",
+                            "EM_ANDAMENTO",
+                            "CONCLUIDA"
+                        ],
+                        "example": "CONCLUIDA"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "PaginaResposta": {
+                "type": "object",
+                "properties": {
+                    "conteudo": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TarefaResponseV2"
+                        }
+                    },
+                    "pagina": {
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 0
+                    },
+                    "tamanho": {
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 10
+                    },
+                    "totalElementos": {
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 42
+                    },
+                    "totalPaginas": {
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 5
+                    },
+                    "ultima": {
+                        "type": "boolean",
+                        "example": false
+                    }
+                }
+            }
+        }
+    }
+}

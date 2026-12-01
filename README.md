@@ -1,0 +1,236 @@
+# API de Tarefas Pessoais — Unidade 3
+
+API RESTful em **Spring Boot 4.2 / Java 21** para gerenciar tarefas pessoais.
+Esta etapa acrescenta ao CRUD das unidades anteriores:
+
+1. **estrutura de projeto** em pacotes separados por responsabilidade;
+2. **versionamento da API** pela URL (`/api/v1`, `/api/v2`);
+3. **tratamento de erros e exceções** centralizado, com respostas padronizadas;
+4. **documentação automática** com OpenAPI 3 / Swagger UI (springdoc-openapi).
+
+---
+
+## Como executar
+
+```bash
+./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+./mvnw test                     # 23 testes automatizados (todas as rotas, sucesso e falha)
+```
+
+| O quê | Endereço |
+|---|---|
+| API v1 | `http://localhost:8080/api/v1/tarefas` |
+| API v2 | `http://localhost:8080/api/v2/tarefas` |
+| **Swagger UI** (documentação interativa, seletor v1/v2) | `http://localhost:8080/swagger-ui.html` |
+| OpenAPI em JSON | `http://localhost:8080/v3/api-docs/v1` e `/v3/api-docs/v2` |
+
+O banco é H2 em memória: os dados são recriados a cada execução.
+Cópias estáticas da especificação estão em [`docs/openapi/`](docs/openapi/).
+
+---
+
+## 1. Estrutura do projeto
+
+```
+src/main/java/br/edu/ipog/tarefas
+├── ApiTarefasApplication.java
+├── config/          OpenApiConfig (Swagger, grupos v1/v2), VersionamentoConfig (cabeçalhos de versão)
+├── controller/
+│   ├── v1/          TarefaControllerV1  → /api/v1/tarefas  (e o caminho antigo /api/tarefas)
+│   └── v2/          TarefaControllerV2  → /api/v2/tarefas
+├── dto/
+│   ├── comum/       ErroResposta, PaginaResposta  (compartilhados pelas versões)
+│   ├── v1/          TarefaRequestV1, TarefaResponseV1
+│   └── v2/          TarefaRequestV2, TarefaResponseV2, StatusRequestV2
+├── exception/       ApiException (base) + RecursoNaoEncontrado / RegraDeNegocio / Validacao
+│                    GlobalExceptionHandler (@RestControllerAdvice)
+├── mapper/          TarefaMapper  (DTO ⇄ entidade, por versão)
+├── model/           Tarefa (@Entity), StatusTarefa, Prioridade
+├── repository/      TarefaRepository (Spring Data JPA)
+└── service/         TarefaService (regras de negócio), DadosTarefa
+```
+
+Fluxo de uma requisição: **controller → mapper → service → repository**.
+
+- O **controller** só trata HTTP: rota, status de resposta, `@Valid`, cabeçalho `Location`.
+- O **service** guarda as regras de negócio e é **um só para as duas versões**.
+- A **entidade** nunca sai da API. Cada versão tem seus próprios DTOs, então mudar o banco não muda o contrato.
+- Para acrescentar uma v3, basta criar `controller/v3` e `dto/v3`. Service, repositório e tratamento de erros continuam os mesmos.
+
+---
+
+## 2. Versionamento
+
+**Estratégia escolhida: versão na URL** (`/api/v1/...`, `/api/v2/...`).
+Ela é explícita, aparece em logs e no navegador, funciona com cache HTTP e é a mais simples de testar no Postman ou Insomnia.
+
+| Versão | O que oferece | Situação |
+|---|---|---|
+| **v1** `/api/v1/tarefas` | CRUD das unidades 1 e 2 | Estável. O contrato é **congelado**: campos novos não entram aqui |
+| **v2** `/api/v2/tarefas` | + `prioridade`, campo calculado `atrasada`, listagem **paginada** com **filtros** e **ordenação**, `PATCH /{id}/status` | Atual |
+| sem versão `/api/tarefas` | Igual à v1 (caminho das unidades anteriores) | **Depreciado**, mas continua funcionando |
+
+Como a evolução acontece sem quebrar quem já usa a API:
+
+- A v1 não conhece `prioridade`. Uma tarefa criada pela v1 recebe `MEDIA`, e um `PUT` pela v1 **preserva** a prioridade que foi definida pela v2. Isso é coberto pelo teste `putDaV1NaoApagaPrioridadeDefinidaNaV2`.
+- Toda resposta traz o cabeçalho `API-Version: 1` ou `API-Version: 2`.
+- O caminho antigo responde com `Deprecation: true` e `Link: </api/v1/tarefas>; rel="successor-version"`, avisando o cliente que deve migrar sem quebrar nada.
+
+---
+
+## 3. Endpoints
+
+### v1 — `/api/v1/tarefas`
+
+| Método | Rota | Corpo | Sucesso | Erros possíveis |
+|---|---|---|---|---|
+| GET | `/api/v1/tarefas` | — | **200** lista | 500 |
+| GET | `/api/v1/tarefas/{id}` | — | **200** tarefa | 400 (id inválido), 404 |
+| POST | `/api/v1/tarefas` | `TarefaRequestV1` | **201** + `Location` | 400, 409, 415 |
+| PUT | `/api/v1/tarefas/{id}` | `TarefaRequestV1` | **200** tarefa | 400, 404, 409, 415 |
+| DELETE | `/api/v1/tarefas/{id}` | — | **204** sem corpo | 400, 404 |
+
+### v2 — `/api/v2/tarefas`
+
+| Método | Rota | Corpo | Sucesso | Erros possíveis |
+|---|---|---|---|---|
+| GET | `/api/v2/tarefas` | — | **200** página | 400 (filtro, página ou ordenação inválidos) |
+| GET | `/api/v2/tarefas/{id}` | — | **200** tarefa | 400, 404 |
+| POST | `/api/v2/tarefas` | `TarefaRequestV2` | **201** + `Location` | 400, 409, 415 |
+| PUT | `/api/v2/tarefas/{id}` | `TarefaRequestV2` | **200** tarefa | 400, 404, 409, 415 |
+| PATCH | `/api/v2/tarefas/{id}/status` | `{"status": "..."}` | **200** tarefa | 400, 404, 409 (já está nesse status) |
+| DELETE | `/api/v2/tarefas/{id}` | — | **204** sem corpo | 400, 404 |
+
+**Parâmetros de consulta do `GET /api/v2/tarefas`** (todos opcionais):
+
+| Parâmetro | Valores | Padrão |
+|---|---|---|
+| `status` | `PENDENTE`, `EM_ANDAMENTO`, `CONCLUIDA` | todos |
+| `prioridade` | `BAIXA`, `MEDIA`, `ALTA` | todas |
+| `pagina` | ≥ 0 | 0 |
+| `tamanho` | 1 a 100 | 10 |
+| `ordenarPor` | `id`, `titulo`, `status`, `prioridade`, `dataLimite`, `criadaEm` | `id` |
+| `direcao` | `ASC`, `DESC` | `ASC` |
+
+### Campos do corpo
+
+| Campo | Tipo | Regras |
+|---|---|---|
+| `titulo` | texto | **obrigatório**, de 3 a 100 caracteres. Não pode repetir o título de outra tarefa **em aberto** (sem diferenciar maiúsculas), senão retorna 409 |
+| `descricao` | texto | opcional, até 500 caracteres |
+| `status` | enum | opcional: `PENDENTE` (padrão), `EM_ANDAMENTO`, `CONCLUIDA` |
+| `prioridade` *(só v2)* | enum | opcional: `BAIXA`, `MEDIA` (padrão), `ALTA`. No PUT, se vier nulo, mantém a prioridade atual |
+| `dataLimite` | data `yyyy-MM-dd` | opcional. Na criação não pode estar no passado |
+
+### Exemplos
+
+**Criar (v2):**
+```http
+POST /api/v2/tarefas
+Content-Type: application/json
+
+{ "titulo": "Entregar unidade 3", "descricao": "Versionamento, erros e Swagger",
+  "prioridade": "ALTA", "dataLimite": "2026-12-15" }
+```
+```http
+HTTP/1.1 201
+Location: http://localhost:8080/api/v2/tarefas/1
+API-Version: 2
+
+{ "id": 1, "titulo": "Entregar unidade 3", "descricao": "Versionamento, erros e Swagger",
+  "status": "PENDENTE", "prioridade": "ALTA", "dataLimite": "2026-12-15", "atrasada": false,
+  "criadaEm": "2026-11-30T22:08:50.78", "atualizadaEm": "2026-11-30T22:08:50.78" }
+```
+
+**Listar com filtro e paginação (v2):**
+```http
+GET /api/v2/tarefas?prioridade=ALTA&tamanho=5&ordenarPor=dataLimite&direcao=ASC
+```
+```json
+{ "conteudo": [ { "id": 1, "titulo": "Entregar unidade 3", "...": "..." } ],
+  "pagina": 0, "tamanho": 5, "totalElementos": 1, "totalPaginas": 1, "ultima": true }
+```
+
+**Concluir só pelo status (v2):**
+```http
+PATCH /api/v2/tarefas/1/status
+Content-Type: application/json
+
+{ "status": "CONCLUIDA" }
+```
+
+Todas as requisições de sucesso e de erro, com as respostas **reais** (cabeçalhos e corpo) capturadas com a API rodando, estão em [`docs/evidencias-execucao.txt`](docs/evidencias-execucao.txt).
+
+---
+
+## 4. Tratamento de erros
+
+Toda falha, em qualquer versão, devolve o **mesmo formato** (`ErroResposta`), montado em um único lugar: `exception/GlobalExceptionHandler`.
+
+```json
+{
+  "timestamp": "2026-11-30T22:08:51-03:00",
+  "status": 400,
+  "erro": "Bad Request",
+  "codigo": "VALOR_INVALIDO",
+  "mensagem": "Valor 'URGENTE' inválido para o campo 'prioridade'.",
+  "dica": "Valores aceitos para 'prioridade': BAIXA, MEDIA, ALTA.",
+  "caminho": "/api/v2/tarefas",
+  "campos": [ { "campo": "prioridade", "mensagem": "valor inválido", "valorRejeitado": "URGENTE" } ]
+}
+```
+
+- `codigo` é **estável**, para o cliente tratar o erro por programa sem depender do texto.
+- `dica` diz **como corrigir**.
+- `campos` aparece em erros de validação e lista **todos** os campos com problema de uma vez.
+- Stack trace e mensagens internas **nunca** são enviados. Um erro 500 devolve só um código de `rastreio`, que aparece também no log do servidor.
+
+| HTTP | `codigo` | Quando acontece |
+|---|---|---|
+| 400 | `VALIDACAO` | Campo obrigatório vazio, tamanho excedido, data no passado, id ≤ 0, `tamanho` > 100, `ordenarPor` desconhecido |
+| 400 | `VALOR_INVALIDO` | Enum desconhecido (a dica lista os valores aceitos) ou data fora do formato `yyyy-MM-dd` |
+| 400 | `JSON_INVALIDO` | Corpo ausente ou JSON malformado |
+| 400 | `PARAMETRO_INVALIDO` | Id não numérico (`/tarefas/abc`) ou `?status=XYZ` |
+| 404 | `RECURSO_NAO_ENCONTRADO` | Tarefa com o id informado não existe |
+| 404 | `ROTA_NAO_ENCONTRADA` | Caminho inexistente (ex.: `/api/v3/tarefas`) |
+| 405 | `METODO_NAO_PERMITIDO` | Método não aceito na rota (responde com o cabeçalho `Allow`) |
+| 409 | `CONFLITO` | Título duplicado em aberto, ou tarefa que já está no status pedido |
+| 415 | `TIPO_DE_MIDIA_NAO_SUPORTADO` | `Content-Type` diferente de `application/json` |
+| 500 | `ERRO_INTERNO` | Erro inesperado (devolve só o código de `rastreio`) |
+
+As exceções de negócio herdam de `ApiException`, que carrega o status HTTP, o código e a dica.
+O service só lança a exceção (`throw new RecursoNaoEncontradoException("Tarefa", id)`), e o handler cuida da formatação.
+
+---
+
+## 5. Documentação (OpenAPI / Swagger)
+
+- A documentação é **gerada a partir do código** pelo `springdoc-openapi`, então não fica desatualizada.
+- Os controladores usam `@Tag`, `@Operation`, `@Parameter` e `@ApiResponse` (com o schema `ErroResposta`). Os DTOs usam `@Schema` com exemplos.
+- No **Swagger UI** (`/swagger-ui.html`) há um seletor **v1 / v2**, porque cada versão é um `GroupedOpenApi` separado.
+- Os arquivos estáticos [`docs/openapi/openapi-v1.json`](docs/openapi/openapi-v1.json) e [`openapi-v2.json`](docs/openapi/openapi-v2.json) podem ser importados direto no **Postman** ou no **Insomnia** (Import → OpenAPI).
+
+---
+
+## 6. Testes
+
+`src/test/java/.../controller/TarefaApiTest.java` traz 22 testes de ponta a ponta (HTTP → controller → service → banco H2), organizados em grupos `@Nested`:
+
+- **V1**: CRUD completo; PUT da v1 preserva a prioridade da v2; caminho antigo com `Deprecation`.
+- **V2**: prioridade e `atrasada`; padrão `MEDIA`; paginação, filtro e ordenação; PATCH de status e conflito.
+- **Erros**: um teste para cada linha da tabela de erros acima (400, 404, 405, 409, 415).
+- **Documentação**: `/v3/api-docs/v1` só contém a v1, `/v3/api-docs/v2` contém o PATCH e o schema `ErroResposta`, e o Swagger UI responde.
+
+Resultado: `./mvnw test` → **23 testes, 0 falhas** (22 dos endpoints + 1 de carga do contexto).
+
+---
+
+## Onde cada item do enunciado está no código
+
+| Item da unidade | Evidência |
+|---|---|
+| 1. Estruturação em pacotes | Árvore da seção 1: `config`, `controller/v1`, `controller/v2`, `dto/{comum,v1,v2}`, `exception`, `mapper`, `model`, `repository`, `service` |
+| 2. Versionamento | `controller/v1/TarefaControllerV1`, `controller/v2/TarefaControllerV2`, `config/VersionamentoConfig` (cabeçalhos `API-Version` e `Deprecation`) |
+| 3. Erros e exceções | `exception/GlobalExceptionHandler`, `exception/ApiException` e subclasses, `dto/comum/ErroResposta` |
+| 4. Documentação com Swagger/OpenAPI | `config/OpenApiConfig`, anotações nos controladores e DTOs, `docs/openapi/*.json`, este README |
+| Testes | `TarefaApiTest` (22 testes) + `docs/evidencias-execucao.txt` (requisições reais) |
