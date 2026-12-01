@@ -20,10 +20,20 @@ Esta etapa acrescenta ao CRUD das unidades anteriores:
 |---|---|
 | API v1 | `http://localhost:8080/api/v1/tarefas` |
 | API v2 | `http://localhost:8080/api/v2/tarefas` |
+| **Tela de teste** (HTML, lista/cria/edita/exclui, mostra cada requisição HTTP) | `http://localhost:8080/` |
 | **Swagger UI** (documentação interativa, seletor v1/v2) | `http://localhost:8080/swagger-ui.html` |
 | OpenAPI em JSON / YAML | `/v3/api-docs/v1`, `/v3/api-docs/v2` · `/v3/api-docs.yaml/v1`, `/v3/api-docs.yaml/v2` |
 
 O banco é H2 em memória: os dados são recriados a cada execução.
+
+### Tela básica
+
+Uma página estática (`src/main/resources/static`: `index.html`, `app.css` e `app.js`, em HTML/CSS/JS puro), servida pelo próprio Spring em `/`:
+- seletor **v1 / v2**;
+- na v2: prioridade, filtros por status/prioridade, ordenação, paginação, botão **Concluir** (`PATCH /status`) e selo **ATRASADA**;
+- erros da API aparecem na tela com código, mensagem, campos inválidos e **dica**;
+- painel **HTTP** com cada requisição feita: método, URL, status, `API-Version` e corpos de ida e volta;
+- todo dado entra na página via `textContent` (nunca `innerHTML`), e um teste JUnit garante isso.
 
 **Documentação completa:** [`docs/API.md`](docs/API.md) traz cada endpoint com parâmetros, validações, cabeçalhos,
 exemplo de resposta para **cada** código e `curl`. Cópias estáticas da especificação OpenAPI (JSON e YAML) ficam em [`docs/openapi/`](docs/openapi/).
@@ -32,7 +42,7 @@ exemplo de resposta para **cada** código e `curl`. Cópias estáticas da especi
 
 | Camada | O que roda | Precisa de |
 |---|---|---|
-| JUnit | 24 testes de ponta a ponta (`./mvnw verify`) | só Java 21 |
+| JUnit | 25 testes de ponta a ponta (`./mvnw verify`) | só Java 21 |
 | Coleção Postman | 32 requisições / 104 asserções: v1, v2, todos os erros e a documentação ([`postman/`](postman/)) | Postman CLI **ou** Node.js (newman) |
 
 ```bash
@@ -241,14 +251,14 @@ O service só lança a exceção (`throw new RecursoNaoEncontradoException("Tare
 
 ## 6. Testes
 
-`src/test/java/.../controller/TarefaApiTest.java` traz 23 testes de ponta a ponta (HTTP → controller → service → banco H2), organizados em grupos `@Nested`:
+`src/test/java/.../controller/TarefaApiTest.java` traz 24 testes de ponta a ponta (HTTP → controller → service → banco H2), organizados em grupos `@Nested`:
 
 - **V1**: CRUD completo; PUT da v1 preserva a prioridade da v2; caminho antigo com `Deprecation`.
 - **V2**: prioridade e `atrasada`; padrão `MEDIA`; paginação, filtro e ordenação; PATCH de status e conflito.
 - **Erros**: um teste para cada linha da tabela de erros acima (400, 404, 405, 409, 415).
 - **Documentação**: `/v3/api-docs/v1` só contém a v1, `/v3/api-docs/v2` contém o PATCH e o schema `ErroResposta`, e o Swagger UI responde.
 
-Resultado: `./mvnw test` → **24 testes, 0 falhas** (23 dos endpoints + 1 de carga do contexto). A coleção Postman soma mais 104 asserções.
+Resultado: `./mvnw test` → **25 testes, 0 falhas** (24 da API e da tela + 1 de carga do contexto). A coleção Postman soma mais 104 asserções.
 
 ---
 
@@ -260,4 +270,4 @@ Resultado: `./mvnw test` → **24 testes, 0 falhas** (23 dos endpoints + 1 de ca
 | 2. Versionamento | `controller/v1/TarefaControllerV1`, `controller/v2/TarefaControllerV2`, `config/VersionamentoConfig` (cabeçalhos `API-Version` e `Deprecation`) |
 | 3. Erros e exceções | `exception/GlobalExceptionHandler`, `exception/ApiException` e subclasses, `dto/comum/ErroResposta` |
 | 4. Documentação com Swagger/OpenAPI | `config/OpenApiConfig`, anotações nos controladores e DTOs, `docs/openapi/*.json`, este README |
-| Testes | `TarefaApiTest` (23 testes JUnit), coleção Postman (`postman/`), esteira `scripts/testes.*` + GitHub Actions, `docs/evidencias-execucao.txt` (requisições reais) |
+| Testes | `TarefaApiTest` (24 testes JUnit), coleção Postman (`postman/`), esteira `scripts/testes.*` + GitHub Actions, `docs/evidencias-execucao.txt` (requisições reais) |

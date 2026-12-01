@@ -273,6 +273,24 @@ class TarefaApiTest {
     }
 
     @Nested
+    class Tela {
+
+        @Test
+        void paginaInicialEArquivosEstaticosSaoServidos() throws Exception {
+            mvc.perform(get("/index.html"))
+                    .andExpect(status().isOk())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                            .string(containsString("<script src=\"app.js\">")));
+            mvc.perform(get("/app.css")).andExpect(status().isOk());
+            mvc.perform(get("/app.js"))
+                    .andExpect(status().isOk())
+                    // regra de seguranca da tela: dado da API nunca entra via innerHTML
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                            .string(org.hamcrest.Matchers.not(containsString(".innerHTML"))));
+        }
+    }
+
+    @Nested
     class Documentacao {
 
         @Test

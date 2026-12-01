@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarefas</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <h1>Tarefas</h1>
+    <span class="sub">tela de teste da API</span>
+  </div>
+  <div class="versao" role="radiogroup" aria-label="Versao da API">
+    <button type="button" class="seg" data-versao="v1" role="radio" aria-checked="false">v1</button>
+    <button type="button" class="seg" data-versao="v2" role="radio" aria-checked="true">v2</button>
+  </div>
+  <nav class="links">
+    <a href="swagger-ui.html" target="_blank" rel="noopener">Swagger</a>
+  </nav>
+</header>
+
+<main class="grade">
+  <section class="painel" aria-labelledby="t-form">
+    <h2 id="t-form"><span id="form-titulo">Nova tarefa</span></h2>
+    <form id="form" novalidate>
+      <input type="hidden" id="f-id">
+      <label>Titulo <span class="obrig">*</span>
+        <input id="f-titulo" name="titulo" maxlength="150" placeholder="ex.: Estudar Spring Boot" autocomplete="off">
+      </label>
+      <label>Descricao
+        <textarea id="f-descricao" name="descricao" rows="3" placeholder="opcional, ate 500 caracteres"></textarea>
+      </label>
+      <div class="linha">
+        <label>Status
+          <select id="f-status" name="status">
+            <option value="PENDENTE">PENDENTE</option>
+            <option value="EM_ANDAMENTO">EM_ANDAMENTO</option>
+            <option value="CONCLUIDA">CONCLUIDA</option>
+          </select>
+        </label>
+        <label class="so-v2">Prioridade
+          <select id="f-prioridade" name="prioridade">
+            <option value="">(manter / MEDIA)</option>
+            <option value="BAIXA">BAIXA</option>
+            <option value="MEDIA">MEDIA</option>
+            <option value="ALTA">ALTA</option>
+          </select>
+        </label>
+        <label>Data limite
+          <input id="f-data" name="dataLimite" type="date">
+        </label>
+      </div>
+      <div class="acoes">
+        <button type="submit" class="primario" id="b-salvar">Criar</button>
+        <button type="button" id="b-cancelar" hidden>Cancelar edicao</button>
+      </div>
+    </form>
+    <div id="erro" class="erro" role="alert" hidden></div>
+  </section>
+
+  <section class="painel lista" aria-labelledby="t-lista">
+    <div class="cab-lista">
+      <h2 id="t-lista">Lista</h2>
+      <span id="contagem" class="muted"></span>
+      <button type="button" id="b-recarregar" class="leve">Recarregar</button>
+    </div>
+    <div class="filtros so-v2">
+      <label>Status
+        <select id="q-status">
+          <option value="">todos</option>
+          <option>PENDENTE</option><option>EM_ANDAMENTO</option><option>CONCLUIDA</option>
+        </select>
+      </label>
+      <label>Prioridade
+        <select id="q-prioridade">
+          <option value="">todas</option>
+          <option>BAIXA</option><option>MEDIA</option><option>ALTA</option>
+        </select>
+      </label>
+      <label>Ordenar por
+        <select id="q-ordenar">
+          <option>id</option><option>titulo</option><option>status</option>
+          <option>prioridade</option><option>dataLimite</option><option>criadaEm</option>
+        </select>
+      </label>
+      <label>Direcao
+        <select id="q-direcao"><option>ASC</option><option>DESC</option></select>
+      </label>
+      <label>Por pagina
+        <select id="q-tamanho"><option>5</option><option selected>10</option><option>20</option><option>50</option></select>
+      </label>
+    </div>
+    <ul id="lista" class="itens"></ul>
+    <p id="vazio" class="muted vazio" hidden>Nenhuma tarefa. Crie a primeira ao lado.</p>
+    <div class="paginacao so-v2">
+      <button type="button" id="b-anterior" class="leve">Anterior</button>
+      <span id="pagina-info" class="muted"></span>
+      <button type="button" id="b-proxima" class="leve">Proxima</button>
+    </div>
+  </section>
+
+  <section class="painel http" aria-labelledby="t-http">
+    <div class="cab-lista">
+      <h2 id="t-http">HTTP</h2>
+      <span class="muted">ultimas requisicoes feitas por esta tela</span>
+      <button type="button" id="b-limpar" class="leve">Limpar</button>
+    </div>
+    <ol id="log" class="log"></ol>
+  </section>
+</main>
+
+<template id="tpl-item">
+  <li class="item">
+    <div class="item-topo">
+      <span class="id"></span>
+      <strong class="titulo"></strong>
+      <span class="selos"></span>
+    </div>
+    <p class="descricao"></p>
+    <div class="item-rodape">
+      <span class="meta"></span>
+      <span class="botoes">
+        <button type="button" class="leve b-concluir so-v2">Concluir</button>
+        <button type="button" class="leve b-editar">Editar</button>
+        <button type="button" class="perigo b-excluir">Excluir</button>
+      </span>
+    </div>
+  </li>
+</template>
+
+<template id="tpl-log">
+  <li class="log-item">
+    <div class="log-linha">
+      <span class="metodo"></span>
+      <code class="url"></code>
+      <span class="status"></span>
+      <span class="muted tempo"></span>
+    </div>
+    <details>
+      <summary>corpo</summary>
+      <pre class="req"></pre>
+      <pre class="res"></pre>
+    </details>
+  </li>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
